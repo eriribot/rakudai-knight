@@ -891,11 +891,188 @@
       "episode": null,
       "checkedOn": "2026-11-16",
       "visualVerified": true
+    },
+    {
+      "id": "jolbert",
+      "name": "约伯特",
+      "aliases": [
+        "約伯特",
+        "约柏特",
+        "約柏特",
+        "Jolbert",
+        "ヨルベルト"
+      ],
+      "portraitCrop": [
+        143,
+        0,
+        289,
+        335.24
+      ],
+      "file": "resource/asteriskavatars/jolbert-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/jolbert-anime.jpg",
+      "width": 640,
+      "height": 360,
+      "sourcePage": "https://anitubu.com/archives/7026484.html",
+      "sourceUrl": "https://pbs.twimg.com/media/CkHgf39UYAIB8IN.jpg:orig",
+      "sha256": "b6b425635d2d14a1db1111201c016df6dff03369a0246ac789e1b3907d648cb1",
+      "kind": "动画正片截图",
+      "verification": "王宫会客时回应尤莉丝的国王。红发、绿眼和蓝色上衣与同场全景吻合。",
+      "episode": 22,
+      "checkedOn": "2026-11-21",
+      "visualVerified": true
+    },
+    {
+      "id": "maria",
+      "name": "玛丽亚",
+      "aliases": [
+        "瑪麗亞",
+        "王妃玛丽亚",
+        "王妃瑪麗亞",
+        "玛丽亚王妃",
+        "瑪麗亞王妃",
+        "Maria",
+        "マリア"
+      ],
+      "portraitCrop": [
+        315,
+        24,
+        460,
+        533.6
+      ],
+      "file": "resource/asteriskavatars/maria-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/maria-anime.jpg",
+      "width": 1137,
+      "height": 640,
+      "sourcePage": "https://anitubu.com/archives/7026484.html",
+      "sourceUrl": "https://pbs.twimg.com/media/CkHgF9sUoAQn13J.jpg:orig",
+      "sha256": "1a04872326a542454ad270500629f43e8fce5be60a99486a4613032334fa06fc",
+      "kind": "动画正片截图",
+      "verification": "王宫内约伯特身旁微笑举手的王妃。金色短发外翘，颈间戴着紫色坠饰；与动画官网玛丽亚角色图一致。",
+      "episode": 22,
+      "checkedOn": "2026-11-21",
+      "visualVerified": true
+    },
+    {
+      "id": "gustave",
+      "name": "久史塔伍·马尔洛",
+      "aliases": [
+        "久史塔伍",
+        "久史塔伍·馬爾洛",
+        "Gustave Malraux",
+        "ギュスターヴ・マルロー",
+        "ギュスターブ・マルロー"
+      ],
+      "portraitCrop": [
+        485,
+        30,
+        302,
+        350.32
+      ],
+      "file": "resource/asteriskavatars/gustave-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/gustave-anime.jpg",
+      "width": 1280,
+      "height": 720,
+      "sourcePage": "https://fancaps.net/anime/episodeimages.php?14970-The_Asterisk_War__2nd_Season/Episode_10&page=17",
+      "sourceUrl": "https://cdni.fancaps.net/file/fancaps-animeimages/10170715.jpg",
+      "sha256": "4a496370ad55124077073d08b989b2cef34e64c234e1cd01c87b7e67815aa7b5",
+      "kind": "动画正片截图",
+      "verification": "第22话夜宴遇袭时，久史塔伍身穿西装正面抬头，圆眼镜、后梳短发和修剪整齐的胡须均可辨认。脸部取景保留发顶与领口。",
+      "episode": 22,
+      "checkedOn": "2026-11-21",
+      "visualVerified": true
+    },
+    {
+      "id": "therese",
+      "name": "堤蕾泽修女",
+      "aliases": [
+        "堤蕾泽",
+        "堤蕾澤修女",
+        "堤蕾澤",
+        "シスター・テレーゼ",
+        "テレーゼ",
+        "Sister Therese"
+      ],
+      "portraitCrop": [
+        356,
+        10,
+        533,
+        618.28
+      ],
+      "file": "resource/asteriskavatars/therese-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/therese-anime.jpg",
+      "width": 1280,
+      "height": 720,
+      "sourcePage": "https://fancaps.net/anime/episodeimages.php?14971-The_Asterisk_War__2nd_Season/Episode_11&page=8",
+      "sourceUrl": "https://cdni.fancaps.net/file/fancaps-animeimages/10171107.jpg",
+      "sha256": "30564feaadfc6ee9074bd5789ec0a6d1ada57455e128db0349bb7050c195d7f6",
+      "kind": "动画正片截图",
+      "verification": "孤儿院外迎接尤莉丝和绫斗时微笑的年长修女。随后由她在桌前接待两人，同场另有年轻修女。",
+      "episode": 23,
+      "checkedOn": "2026-11-21",
+      "visualVerified": true
+    },
+    {
+      "id": "nicolas",
+      "name": "尼可拉斯·恩菲尔德",
+      "aliases": [
+        "尼可拉斯",
+        "尼可拉斯·恩菲爾德",
+        "Nicolas Enfield",
+        "ニコラス・エンフィールド"
+      ],
+      "portraitCrop": [
+        57,
+        0,
+        770,
+        893.2
+      ],
+      "file": "resource/asteriskavatars/nicolas-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/nicolas-anime.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sourcePage": "https://anitubu.com/archives/7465226.html",
+      "sourceUrl": "https://pbs.twimg.com/media/ClPpjNWUgAAWgBG.jpg:orig",
+      "sha256": "f520dd4f6884e272fd653c0f8e7ebe1dfa0499060c9de053b59cc106974dcd8d",
+      "kind": "动画正片截图",
+      "verification": "夜间与克劳蒂雅交谈的父亲，取两人同框画面左侧。可见后梳的浅色头发和短髭。",
+      "episode": 24,
+      "checkedOn": "2026-11-21",
+      "visualVerified": true
+    },
+    {
+      "id": "hilda",
+      "name": "希儿妲·珍·罗兰兹",
+      "aliases": [
+        "希儿妲",
+        "希兒妲",
+        "希兒妲·珍·羅蘭茲",
+        "Hilda Jane Rowlands",
+        "ヒルダ・ジェーン・ローランズ",
+        "ヒルダ"
+      ],
+      "portraitCrop": [
+        291,
+        184,
+        261,
+        302.76
+      ],
+      "file": "resource/asteriskavatars/hilda-official.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/hilda-official.jpg",
+      "width": 600,
+      "height": 500,
+      "sourcePage": "https://asterisk-war.com/character/allekant.html",
+      "sourceUrl": "https://asterisk-war.com/assets/img/character/character_ph/hilda2.jpg",
+      "sha256": "3d6657bc925ed5f389abcdb2ed9e6585aeb572782ae45f12cc70bbf5f09fa180",
+      "kind": "动画官网角色表情设定图",
+      "verification": "第24话医院外的正面镜头逆光，眼镜反光遮住双眼。取动画官网具名表情板右下侧，保留紫色眼睛、细框眼镜及青绿色头发。",
+      "episode": null,
+      "checkedOn": "2026-11-21",
+      "visualVerified": true
     }
   ],
   "identityNotes": [
     "雷士达的两名跟班：兰迪·虎克、塞拉斯·诺曼，官网人物页与本地第一卷第五章相互核对。",
     "刀藤绮凛为正式姓名；倒置写法仅作输入兼容。"
   ],
-  "updatedOn": "2026-11-16"
+  "updatedOn": "2026-11-21"
 }

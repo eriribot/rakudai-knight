@@ -1065,6 +1065,153 @@
       "sourcePage": "https://asterisk-war.com/character/lewolfe.html",
       "sourceUrl": "https://asterisk-war.com/assets/img/character/character_ph/wernher2.jpg",
       "sha256": "5e169520f6b46abe5d28284322857fa39832eb65e4e21c61d7903874f2c84147"
+    },
+    {
+      "id": "jolbert",
+      "name": "约伯特",
+      "aliases": [
+        "約伯特",
+        "约柏特",
+        "約柏特",
+        "Jolbert",
+        "ヨルベルト"
+      ],
+      "portraitCrop": [
+        143,
+        0,
+        289,
+        335.24
+      ],
+      "file": "resource/asteriskavatars/jolbert-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/jolbert-anime.jpg",
+      "width": 640,
+      "height": 360,
+      "sourcePage": "https://anitubu.com/archives/7026484.html",
+      "sourceUrl": "https://pbs.twimg.com/media/CkHgf39UYAIB8IN.jpg:orig",
+      "sha256": "b6b425635d2d14a1db1111201c016df6dff03369a0246ac789e1b3907d648cb1"
+    },
+    {
+      "id": "maria",
+      "name": "玛丽亚",
+      "aliases": [
+        "瑪麗亞",
+        "王妃玛丽亚",
+        "王妃瑪麗亞",
+        "玛丽亚王妃",
+        "瑪麗亞王妃",
+        "Maria",
+        "マリア"
+      ],
+      "portraitCrop": [
+        315,
+        24,
+        460,
+        533.6
+      ],
+      "file": "resource/asteriskavatars/maria-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/maria-anime.jpg",
+      "width": 1137,
+      "height": 640,
+      "sourcePage": "https://anitubu.com/archives/7026484.html",
+      "sourceUrl": "https://pbs.twimg.com/media/CkHgF9sUoAQn13J.jpg:orig",
+      "sha256": "1a04872326a542454ad270500629f43e8fce5be60a99486a4613032334fa06fc"
+    },
+    {
+      "id": "gustave",
+      "name": "久史塔伍·马尔洛",
+      "aliases": [
+        "久史塔伍",
+        "久史塔伍·馬爾洛",
+        "Gustave Malraux",
+        "ギュスターヴ・マルロー",
+        "ギュスターブ・マルロー"
+      ],
+      "portraitCrop": [
+        485,
+        30,
+        302,
+        350.32
+      ],
+      "file": "resource/asteriskavatars/gustave-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/gustave-anime.jpg",
+      "width": 1280,
+      "height": 720,
+      "sourcePage": "https://fancaps.net/anime/episodeimages.php?14970-The_Asterisk_War__2nd_Season/Episode_10&page=17",
+      "sourceUrl": "https://cdni.fancaps.net/file/fancaps-animeimages/10170715.jpg",
+      "sha256": "4a496370ad55124077073d08b989b2cef34e64c234e1cd01c87b7e67815aa7b5"
+    },
+    {
+      "id": "therese",
+      "name": "堤蕾泽修女",
+      "aliases": [
+        "堤蕾泽",
+        "堤蕾澤修女",
+        "堤蕾澤",
+        "シスター・テレーゼ",
+        "テレーゼ",
+        "Sister Therese"
+      ],
+      "portraitCrop": [
+        356,
+        10,
+        533,
+        618.28
+      ],
+      "file": "resource/asteriskavatars/therese-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/therese-anime.jpg",
+      "width": 1280,
+      "height": 720,
+      "sourcePage": "https://fancaps.net/anime/episodeimages.php?14971-The_Asterisk_War__2nd_Season/Episode_11&page=8",
+      "sourceUrl": "https://cdni.fancaps.net/file/fancaps-animeimages/10171107.jpg",
+      "sha256": "30564feaadfc6ee9074bd5789ec0a6d1ada57455e128db0349bb7050c195d7f6"
+    },
+    {
+      "id": "nicolas",
+      "name": "尼可拉斯·恩菲尔德",
+      "aliases": [
+        "尼可拉斯",
+        "尼可拉斯·恩菲爾德",
+        "Nicolas Enfield",
+        "ニコラス・エンフィールド"
+      ],
+      "portraitCrop": [
+        57,
+        0,
+        770,
+        893.2
+      ],
+      "file": "resource/asteriskavatars/nicolas-anime.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/nicolas-anime.jpg",
+      "width": 1920,
+      "height": 1080,
+      "sourcePage": "https://anitubu.com/archives/7465226.html",
+      "sourceUrl": "https://pbs.twimg.com/media/ClPpjNWUgAAWgBG.jpg:orig",
+      "sha256": "f520dd4f6884e272fd653c0f8e7ebe1dfa0499060c9de053b59cc106974dcd8d"
+    },
+    {
+      "id": "hilda",
+      "name": "希儿妲·珍·罗兰兹",
+      "aliases": [
+        "希儿妲",
+        "希兒妲",
+        "希兒妲·珍·羅蘭茲",
+        "Hilda Jane Rowlands",
+        "ヒルダ・ジェーン・ローランズ",
+        "ヒルダ"
+      ],
+      "portraitCrop": [
+        291,
+        184,
+        261,
+        302.76
+      ],
+      "file": "resource/asteriskavatars/hilda-official.jpg",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/hilda-official.jpg",
+      "width": 600,
+      "height": 500,
+      "sourcePage": "https://asterisk-war.com/character/allekant.html",
+      "sourceUrl": "https://asterisk-war.com/assets/img/character/character_ph/hilda2.jpg",
+      "sha256": "3d6657bc925ed5f389abcdb2ed9e6585aeb572782ae45f12cc70bbf5f09fa180"
     }
   ],
   "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/asteriskavatars/heroines-official.jpg"
