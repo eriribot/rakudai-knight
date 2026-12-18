@@ -7,24 +7,28 @@ function installTerminalAtlas(data) {
     hagun_main:['破军学园','破军学园本部'], hagun_dorm_1:['第一宿舍','405室'],
     hagun_gate:['破军学园正门','破军校门'], wangan_dome:['湾岸巨蛋','七星剑武祭会场'],
     seido:['星导馆学园','星导馆'], fountain:['喷泉庭院','星导馆喷泉前'],
+    rewolfe:['雷渥夫黑学园'], jielong:['界龙第七学园'], arlequint:['阿勒坎特研究院'],
     'dorm-men':['星导馆男生宿舍'], 'dorm-women':['星导馆女生宿舍'],
   };
   const normalize = value => typeof value === 'string' ? value.normalize('NFKC').replace(/[\s·・/／，,。:：>—-]/gu, '') : '';
   function findPlace(world, region) {
     const text = normalize(region);
     if (!text || !world) return null;
-    let locationId = null, length = 0;
+    const segments = region.split(/[·・/／，,。:：>—-]/u).map(normalize);
+    let locationId = null, length = 0, campus = null;
     for (const [id, place] of places) {
       if ((world === 'asterisk') !== (place.sheet === 'asterisk') || place.unlocated) continue;
       for (const value of [place.name, place.shortName, ...(aliases[id] || [])]) {
         const token = normalize(value?.split(' (')[0]);
+        // A room inside a named campus can use the campus pin when it has no pin of its own.
+        if (place.campus && token.length >= 3 && segments.includes(token)) campus = id;
         if (token.length > length && text.endsWith(token)) {
           locationId = id;
           length = token.length;
         }
       }
     }
-    return locationId;
+    return locationId || campus;
   }
   function snapshot() {
     try { return readSnapshot(); }
@@ -73,7 +77,7 @@ function installTerminalAtlas(data) {
     return {world, locationId, currentStatus, participants};
   }
   function post(type, payload) {
-    session?.frame.contentWindow?.postMessage({type, payload}, '*');
+    session?.reply?.postMessage({type, payload});
   }
   function refresh(event) {
     if (!session) return;
@@ -114,6 +118,8 @@ function installTerminalAtlas(data) {
     if (!session || event.source !== session.frame.contentWindow || event.origin !== 'null') return;
     switch (event.data?.type) {
       case 'atlas:ready':
+        if (session.ready || !event.ports[0]) return;
+        session.reply = event.ports[0];
         session.ready = true;
         clearTimeout(session.timeout);
         session.status.hidden = true;
@@ -138,6 +144,7 @@ function installTerminalAtlas(data) {
   function close(restore) {
     if (!session) return;
     const {dialog, timer, timeout, fromPhone} = session;
+    session.reply?.close();
     session = null;
     clearInterval(timer);
     clearTimeout(timeout);

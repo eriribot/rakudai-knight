@@ -50,7 +50,7 @@ export function buildAtlas() {
     for (const place of map.places) {
       if (Object.hasOwn(places, place.id)) throw new Error('重复地点 ' + place.id);
       const {name, shortName, targetMap, unlocated} = place;
-      if (!targetMap) places[place.id] = {name, shortName, sheet, unlocated};
+      if (!targetMap) places[place.id] = {name, shortName, sheet, unlocated, campus:place.category === '六大学园' || place.id === 'hagun_main'};
       [place.pin, place.image, place.thumb, ...Object.values(place.images || {})].forEach(addAsset);
     }
   }

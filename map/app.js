@@ -428,7 +428,7 @@
     section.replaceChildren();
     if (place && place !== scenePlace?.place) { section.hidden = true; return }
     section.hidden = false;
-    if (place) section.append(node('p','presence-title','剧情当前位置 · ' + place.name));
+    if (place) section.append(node('p','presence-title','剧情当前位置 · ' + (hostStatus.region || place.name)));
     if (members.length) {
       const list = node('ul','roster');
       list.setAttribute('aria-label','在场人物');
@@ -554,8 +554,7 @@
     if (selected && !$('detail').hidden) $('detail').querySelector('.enlarge')?.focus({preventScroll:true});
   });
   window.RakudaiAtlas = {selectPlace, closeDetail:() => closeDetail(), travelTo, updateState};
-  window.addEventListener('message', event => {
-    if (event.source !== window.parent) return;
+  function receiveHost(event) {
     if (event.data?.type === 'atlas:state') updateState(event.data.payload);
     if (event.data?.type === 'atlas:travel-result') {
       const result = event.data.payload;
@@ -564,12 +563,23 @@
         feedback(result.message);
       }
     }
-  });
+  }
   const srcdoc = location.href === 'about:srcdoc';
   const params = new URLSearchParams(srcdoc ? '' : location.search);
   const initial = params.get('world') || (!srcdoc && location.hash.slice(1));
   showBook(!embedded || !matchMedia('(max-width:700px)').matches);
   openSheet(Object.hasOwn(sheets,initial) ? initial : 'tokyo');
   if (params.get('select')) { selectPlace(params.get('select'), false); browsing = true }
-  if (embedded) window.parent.postMessage({type:'atlas:ready'}, '*');
+  if (embedded && window.__RK_ATLAS_FILES__) {
+    // The terminal script runs in a sibling iframe in SillyTavern. Hand the
+    // parent a private reply port instead of trusting messages from siblings.
+    const channel = new MessageChannel();
+    channel.port1.onmessage = receiveHost;
+    window.parent.postMessage({type:'atlas:ready'}, '*', [channel.port2]);
+  } else {
+    window.addEventListener('message', event => {
+      if (event.source === window.parent) receiveHost(event);
+    });
+    if (embedded) window.parent.postMessage({type:'atlas:ready'}, '*');
+  }
 })();
