@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="700" viewBox="0 0 1000 700">
+  <title>六花岛 · 市街与学园</title>
+  <desc>依首卷示意图绘制的六花岛导览。六处分岛经引桥与正六边形市街相连。街廓、校内建筑及岸线为示意。</desc>
+  <defs>
+    <radialGradient id="lake" cx="48%" cy="47%" r="75%">
+      <stop stop-color="#27515d"/><stop offset=".56" stop-color="#1d394b"/><stop offset="1" stop-color="#102338"/>
+    </radialGradient>
+    <linearGradient id="land" x2=".45" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#749090"/><stop offset="1" stop-color="#466569"/>
+    </linearGradient>
+    <pattern id="chart" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 .5H.5V64" fill="none" stroke="#93d3d7" stroke-width=".6" opacity=".15"/>
+      <path d="M3 32H0m32-29V0" fill="none" stroke="#93d3d7" stroke-width=".6" opacity=".15"/>
+      <circle r="1.35" fill="#9ab9c2" opacity=".48"/>
+    </pattern>
+    <pattern id="blocks" width="32" height="26" patternUnits="userSpaceOnUse" patternTransform="rotate(-13)">
+      <rect width="32" height="26" fill="#556d76"/>
+      <path d="M0 0H32M0 0V26" stroke="#a5b2ae" stroke-width="2.4"/>
+      <path d="M16 2v22M1 14h29" fill="none" stroke="#809392" stroke-width="1.1"/>
+      <path d="M3 4h9v7H3zm16-1h9v6h-9zM3 17h7v6H3zm11 1h9v4h-9zm11-6h4v7h-4z" fill="#afbeb9"/>
+      <path d="M3 4h9m7-1h9M3 17h7m4 1h9" fill="none" stroke="#d1d6cb" stroke-width="1.1"/>
+      <path d="M3 12h10m6-2h10M3 24h8" fill="none" stroke="#40585d" stroke-width="1.1"/>
+    </pattern>
+    <pattern id="towers" width="35" height="30" patternUnits="userSpaceOnUse" patternTransform="rotate(16)">
+      <rect width="35" height="30" fill="#465e68"/>
+      <path d="M0 0h35M0 0v30m18-29v28M2 17h31" fill="none" stroke="#8c9b9c" stroke-width="1.6"/>
+      <g fill="#304955"><path d="m3 6 9-3 3 4-1 7-10-1zm18-3h9l3 9-10 2zm-1 18 11-2 2 7-12 2zM3 20h9l2 7H4z"/></g>
+      <g fill="#c2c7bd"><path d="m2 4 9-2 1 7-9 1zm18-3h9l1 8-9 1zm-2 18 11-2 1 6-11 2zM2 18h9v5H2z"/></g>
+      <g fill="#9baaa9"><path d="m4 5 6-1v3l-6 1zm18-2h5v4h-5zm-2 17 7-1v2l-7 1z"/></g>
+    </pattern>
+    <pattern id="parks" width="16" height="13" patternUnits="userSpaceOnUse">
+      <rect width="16" height="13" fill="#527e73"/>
+      <path d="m-2 12 7-3m2-7 6-2m0 10 7-3" stroke="#6b9683" stroke-width="2" stroke-linecap="round"/>
+    </pattern>
+    <path id="hex" d="M0-168 145.5-84v168L0 168l-145.5-84V-84Z"/>
+    <path id="ring" d="M0-185C51-185 116-146 150-110S196-12 184 42 112 147 62 169-40 191-92 162s-91-80-99-131 13-111 45-147S-46-185 0-185Z"/>
+    <path id="school-outline" d="m-40-13 9-17 18-10 26 1 20 10 10 18-3 23-15 18-26 7-25-5-17-17Z"/>
+    <g id="campus">
+      <use href="#school-outline" transform="translate(1 4) scale(1.09)" fill="#112b3c"/>
+      <use href="#school-outline" transform="scale(1.09)" fill="none" stroke="#4e8d96" stroke-width="1"/>
+      <use href="#school-outline" fill="#709396" stroke="#c0cac4" stroke-width="1.4"/>
+      <use href="#school-outline" transform="scale(.91)" fill="url(#parks)" stroke="#47636d" stroke-width="2"/>
+      <path d="m-28 12 3-17 15-18 25-2 16 12-3 22-19 14-21-2Z" fill="none" stroke="#bdc4b4" stroke-width="2.4"/>
+      <path d="m-20-10 10-12 4 2-11 13zm24-16 12 2-1 6-12-1zm19 9 5 5-2 11-4-1zm-43 38 6-7 8 4-4 8zm25 3 14-3 2 5-16 5z" fill="#c5c6b8" stroke="#526b6e" stroke-width="1.1"/>
+      <path d="M-32 17l-5-5m68 2 8-4m-12-32 3-3m-51 2-4-3" stroke="#b9c4bb" stroke-width="2"/>
+    </g>
+    <g id="quay">
+      <path d="m-6-166 12-.2 1-6 6 2 .5 6.3 10 5.4 1.4-8.4 5 2.8-.5 5.2 11.5 6.2 2.1-7.4 21.2 12.5-1.9 5.7 7.5 3.9 2-5.5 11 6.2-1.2 4.4 11.2 6.3 4-4.8 10.5 6.2-2.2 4.6 13 7.1 2-4.3 7.5 4.4-3.6 6.1 13.7 7.7 3.5-3.6 4.3 2.8 2.4 6.5" fill="#8caaa7" stroke="#c2cabc" stroke-width=".8"/>
+      <path d="m10-159 12 7m25 13 13 8m17 9 13 7m17 10 8 4" stroke="#657e7c" stroke-width="4"/>
+    </g>
+    <g id="causeway" fill="none">
+      <path d="M0-156v-78" stroke="#152e3c" stroke-width="7.8"/>
+      <path d="M0-156v-78" stroke="#a6b5ac" stroke-width="4.6"/>
+      <path d="M0-156v-78" stroke="#536a6e" stroke-width="2.7"/>
+      <path d="M0-157v-76" stroke="#e4cd94" stroke-width=".65" stroke-dasharray="2 2"/>
+      <path d="M-4-207h8m-8 9h8" stroke="#a9c7c1" stroke-width="1.6"/>
+    </g>
+    <g id="blocks-sector">
+      <path d="M0-160 138-80l-25 14L0-131z" fill="url(#parks)"/>
+      <path d="m9-151 15 8-8 9-9-5zm21 12 23 13-8 10-21-13zm30 17 25 15-7 10-25-14zm35 20 20 12-8 11-18-11zm27 16 10 6-9 6-9-5z" fill="url(#blocks)" stroke="#a7b7ac" stroke-width=".7"/>
+      <path d="M1-129 111-65 101-58 1-116z" fill="url(#blocks)"/>
+      <path d="M2-111 97-56 27-16 2-31z" fill="url(#towers)" stroke="#778e90" stroke-width="1"/>
+      <path d="M0-165V-34m0-82L99-57M4-57l44-29m-7 45 28-20m-11 8 29 11" fill="none" stroke="#b3bab0" stroke-width="1.65"/>
+      <path d="M0-139 120-69" fill="none" stroke="#bec7b8" stroke-width="1.7"/>
+      <path d="m12-93 14 8-8 5-6-3zm51 39 11-7 9 4-11 7z" fill="#6a9182"/>
+    </g>
+    <g id="ferry" fill="#b1c0ba"><path d="m0 0 9 1.2 2 2-2 1.1-9-.6z"/><path d="M-2 1.6h-7m6 1.8h-9" fill="none" stroke="#74a1a6" stroke-width=".6"/></g>
+  </defs>
+  <rect width="1000" height="700" fill="url(#lake)"/>
+  <rect width="1000" height="700" fill="url(#chart)"/>
+  <!-- Wide-spaced lake contours keep the chart readable behind place labels. -->
+  <g fill="none" stroke="#75b1ba" opacity=".17" stroke-width=".85">
+    <path d="M-40 152C104 136 148 43 269 30S388-10 418-27M-30 169C114 150 160 55 269 44S391 0 432-18M-25 188C116 166 168 71 271 60S411 9 448-14"/>
+    <path d="M744-25c19 41 51 64 123 62s116 35 159 88M758-25c24 40 49 52 115 50s111 29 157 79M774-24c26 34 52 39 104 37s107 29 156 67"/>
+    <path d="M-24 438c114 20 128 70 162 124s82 96 166 123M-24 454c105 19 120 61 150 115s83 99 162 125M-24 468c100 20 113 61 139 107s78 100 152 123"/>
+    <path d="M660 726c45-103 90-97 169-108s120-75 207-99M676 727c40-90 86-87 158-97s123-75 204-94M692 727c41-82 82-74 147-85s118-68 201-89"/>
+  </g>
+  <g transform="translate(500 350) scale(1.28 1) rotate(6)">
+    <!-- The six causeways and the outer rail circuit follow the visual board. -->
+    <g fill="none" stroke="#6596a1">
+      <use href="#ring" transform="scale(1.085)" stroke-width=".6" opacity=".65"/>
+      <use href="#hex" transform="scale(1.06)" stroke-width=".8" opacity=".6"/>
+      <use href="#ring" transform="scale(1.14)" stroke-width=".45" opacity=".38"/>
+    </g>
+    <use href="#hex" transform="translate(1 4) scale(1.012)" fill="#142f3c"/>
+    <use href="#hex" fill="url(#land)" stroke="#bccbbc" stroke-width="2.5"/>
+    <g stroke-linejoin="round">
+      <use href="#quay"/><use href="#quay" transform="rotate(60)"/><use href="#quay" transform="rotate(120)"/>
+      <use href="#quay" transform="rotate(180)"/><use href="#quay" transform="rotate(240)"/><use href="#quay" transform="rotate(300)"/>
+    </g>
+    <use href="#blocks-sector"/><use href="#blocks-sector" transform="rotate(60)"/><use href="#blocks-sector" transform="rotate(120)"/>
+    <use href="#blocks-sector" transform="rotate(180)"/><use href="#blocks-sector" transform="rotate(240)"/><use href="#blocks-sector" transform="rotate(300)"/>
+    <use href="#hex" transform="scale(.788)" fill="none" stroke="#405962" stroke-width="5.6"/>
+    <use href="#hex" transform="scale(.788)" fill="none" stroke="#d5c9a8" stroke-width="2.5"/>
+    <g fill="none">
+      <use href="#ring" transform="translate(1 2)" stroke="#15303b" stroke-width="5"/>
+      <use href="#ring" stroke="#b1c7be" stroke-width="3.8"/>
+      <use href="#ring" stroke="#546f74" stroke-width="2.1"/>
+      <use href="#ring" stroke="#e2cb8f" stroke-width=".85" stroke-dasharray="2.8 1.6"/>
+    </g>
+    <g fill="none">
+      <use href="#causeway"/><use href="#causeway" transform="rotate(60)"/><use href="#causeway" transform="rotate(120)"/>
+      <use href="#causeway" transform="rotate(180)"/><use href="#causeway" transform="rotate(240)"/><use href="#causeway" transform="rotate(300)"/>
+    </g>
+    <!-- Six varied campus plans on independent fortified platforms. -->
+    <g transform="translate(0 -257) rotate(-8)">
+      <use href="#campus"/>
+      <path d="m-22-7 17-7 18 3-2 5-11-2-18 6zm1 12 5-3 7 11-5 3zm14-3 14-5 7 15-6 2-3-8-11 4z" fill="#e0d3b7" stroke="#5c6a70" stroke-width="1.2"/>
+      <ellipse cx="2" cy="3" rx="3.4" ry="2.7" fill="#6facbe" stroke="#e0d4b9"/>
+    </g>
+    <g transform="rotate(60) translate(0 -257) rotate(18) scale(.96)">
+      <use href="#campus"/>
+      <g fill="#d8d9cb" stroke="#63797b" stroke-width="1.1"><path d="M-6-19h12v31H-6zM-18-6h36v10h-36z"/><path d="m0-20 4 3-1 3h-6l-1-3z"/></g>
+    </g>
+    <g transform="rotate(120) translate(0 -257) rotate(45) scale(1.06)">
+      <use href="#campus"/>
+      <g fill="#c8ae8c" stroke="#625f61" stroke-width="1.1"><path d="m-16-13 21-2 4 6-27 2zm2 9 19-1 4 6-25 1zm0 11 16-1 5 6-23 2z"/></g>
+      <path d="m-20-11 14-2m10-1 4 5m-20 8 13-2" fill="none" stroke="#eddebd" stroke-width="1.2"/>
+    </g>
+    <g transform="rotate(180) translate(0 -257) rotate(-18)">
+      <use href="#campus"/>
+      <g fill="#a9b8c3" stroke="#516577" stroke-width="1.1"><path d="m-19-7 16-9 5 10-16 8zm4 14L4-3l7 12L-8 19z"/><circle cx="12" cy="-8" r="7"/></g>
+    </g>
+    <g transform="rotate(240) translate(0 -257) rotate(15)">
+      <use href="#campus"/>
+      <path d="m-19-13 8-2 8 18-8 4zm13-4 6-2 9 19-6 3zm12-2 6-2 8 19-6 3zm-16 29 23-10 3 5-24 11z" fill="#a19aa1" stroke="#566374" stroke-width="1.1"/>
+    </g>
+    <g transform="rotate(300) translate(0 -257) rotate(22) scale(.91)">
+      <use href="#campus"/>
+      <g fill="#c6bac1" stroke="#6f7580" stroke-width="1.1"><path d="M-18-6q18-22 34 0L9-1Q0-14-11 0z"/><ellipse cy="6" rx="12" ry="8"/></g>
+    </g>
+    <!-- Roof ribs and entrances of the central arena read even at overview scale. -->
+    <circle r="31" fill="#607b7b" stroke="#c5cbb9" stroke-width="2.4"/>
+    <circle r="26" fill="none" stroke="#a4baa9" stroke-width="1.2" stroke-dasharray="4 1"/>
+    <g transform="rotate(-18)">
+      <ellipse cy="2" rx="23" ry="17" fill="#3c555c"/>
+      <ellipse rx="23" ry="17" fill="#d1b988" stroke="#ecdfb1" stroke-width="1.3"/>
+      <ellipse rx="14" ry="10" fill="#586e74" stroke="#f1d7a4" stroke-width="2"/>
+      <path d="m-21-4 7 2m-4-9 7 5m2-10 4 7m5-8v7m10-5-4 6m13-1-8 5m10 2-7 1M-10 16l4-7m12 7-2-6" fill="none" stroke="#9e926f" stroke-width="1.2"/>
+    </g>
+    <use href="#ferry" transform="translate(171 106) rotate(-24)"/><use href="#ferry" transform="translate(-179 -99) rotate(72) scale(.8)"/>
+  </g>
+  <g fill="#89a7b1" font-family="'Microsoft YaHei',sans-serif" font-size="11" letter-spacing="2">
+    <text x="104" y="316" transform="rotate(-10 104 316)">撞击坑湖</text>
+    <path d="m721 413 40 24h67" fill="none" stroke="#8aa9ad" stroke-width=".75"/>
+    <circle cx="721" cy="413" r="1.7"/><text x="765" y="431">环状轻轨</text>
+  </g>
+</svg>

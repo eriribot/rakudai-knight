@@ -1,86 +1,49 @@
-# 《落第騎士の英雄譚》WORLD ATLAS 地圖冊（非同層 MVU/EJS 插件版）
+# 双界地图册 v2
 
-> **架構說明**：本模組採用獨立 Webview / iframe 形式運行於酒館外掛（SillyTavern Plugin）或 Tavern Helper 側邊欄中，**不佔用聊天主窗口樓層（非同層 #0）**，狀態完全由宿主 MVU 驅動，模板支持 EJS 渲染注入。
+解压完整目录后，双击 `index.html` 或 `preview.bat`。默认从东京进入，顶部可以切换大阪和六花。地图使用本地脚本、SVG 与 WebP，直接用浏览器的 `file://` 打开即可。
 
----
+## 舞台与图源
 
-## 一、 目錄結構
+| 舞台 | 导览内容 |
+| --- | --- |
+| 东京、破军 | 关东广域和破军校内两张方位示意图。原地图的 22 个地点沿用旧 ID、卷章与人物索引。关东的「破军学园」入口打开校内本部。旧图库中的小说插画按插画标注。 |
+| 大阪 | 大阪湾岸巨蛋、选手旅馆、道顿堀等 8 个条目。详情分别给出卷章、交通参照或校址示意。湾岸巨蛋外观为本图册绘制。 |
+| 六花 | 11 个全岛地标、4 处星导馆内景和 14 项尚未定位的图库档案。六校相对方位依首卷卷首图，岸线与引桥参考动画美术板。城市街廓及校内具体落点为导览示意。 |
 
-```text
-map/
-├── index.html        # 主頁面結構（頂部狀態欄、左側地圖冊抽屜、底層視口、圖例、詳情面板）
-├── style.css         # 專屬二遊級樣式表（日系低飽和地圖底色、毛玻璃、緋紅強調、櫻花飄落）
-├── data.js           # 地圖資料中心（東京都與關東圈 21 個 POI、出處、角色、經緯度）
-├── app.js            # 地圖控制器（Leaflet 封裝、圖釘渲染、破軍輻射虛線、抽屜聯動、MVU 橋接）
-├── preview.bat       # 一鍵本機啟動預覽腳本 (localhost:8088)
-└── assets/
-    ├── leaflet/      # 預置的離線 Leaflet 核心函式庫 (CSS + JS)
-    ├── concept-mockup.jpg # 視覺概念原圖
-    └── *.jpg         # 校園與角色插畫素材
-```
+六花的「航拍全景」展示动画宽幅远景。战术图中的学园图钉裁自手游 1.2.1 的 `gvg` 图集，喷泉庭院取自 1.1.0。地点详情可放大查看图片。选场菜单的原图为 200 × 112，图册保留其尺寸。各素材的游戏名、版本或美术板编号可在地点详情与 `asterisk.js` 中查看。
 
----
+《凤华绚烂》校园围栏有同机位日、夕、夜三张图。喷泉广场、玻璃顶入口、高楼街口和再开发区废楼各有日、夕两张。收到未收录的时段时，详情展示实际时段并说明回退。图库档案可由目录搜索。
 
-## 二、 核心特色與還原度
+## 操作
 
-1. **破軍學園核心大圖釘**：
-   - 雙環呼吸光環動畫、紅色校徽徽章。
-   - 概念圖同款懸浮照片預覽卡（`破軍學園 剣が繋ぐ、俺たちの青春—— ▶`）。
-   - 破軍學園與周邊設施間的半透明粉紅虛線放射射線。
-2. **多維 POI 標註系統**：
-   - ⚔️ **戰鬥 / 事件**（奧多摩集訓場、西京寧音重力特訓坑、新宿地下鬥技場）
-   - ⭐ **重要劇情**（舊綾辻道場、大型購物中心、一公里長坡道、平價家庭餐廳）
-   - 🏛️ **設施 / 建築**（主校舍、學生會、理事長室、訓練場、宿舍、車站、醫院、聯盟總部、秋葉原）
-   - 🌲 **自然 / 特殊地形**（後山步道、暴風雨避難小屋）
-3. **沉浸式二遊 UI**：
-   - 左側可折疊多級地圖冊抽屜，支持實時模糊檢索（地名、人物、原作出處、劇情關鍵詞）。
-   - 右上角動態遊戲時鐘與天氣狀態膠囊。
-   - 點擊標記平滑滑出「地點詳情抽屜」，展示插畫、名場面小說引文與「🚀 前往探索」按鈕。
-   - 輕量 CSS 飄落櫻花瓣粒子。
+- 从目录或图钉选择地点。东京和校内的文本搜索会同时检索两张图。
+- 用鼠标拖动、滚轮缩放，触屏可用双指缩放。地图获得键盘焦点后可用方向键、加减键、Home 平移、缩放、复位。
+- 点击详情中的图片放大；支持时段差分的场景可以在大图内切换。Esc 关闭大图或返回目录。
+- 独立浏览时点击「前往此地」会显示目的地，并发出本页事件。实际推进剧情由接入的宿主处理。
 
----
+## iframe 与旧入口
 
-## 三、 MVU 與 SillyTavern 插件橋接協議
+可用 `?select=shinjuku_underground_colosseum` 直达原地点。指定初始视图可用 `?world=tokyo`、`campus`、`osaka`、`asterisk`，也支持 `#asterisk`。指定地点时优先打开地点所在的图。
 
-在酒館外掛或 WebView 中，透過 `window.RakudaiAtlas` 或 `postMessage` 實現雙向通信：
+`window.RakudaiAtlas` 公开 `selectPlace(id)`、`closeDetail()`、`travelTo(id)` 和 `updateState(state)`。宿主可直接传值，也可以从父窗口发消息。下面的例子可在图册自身的控制台试用。
 
-### 1. 宿主下發狀態至地圖 (Host → Atlas)
-宿主在樓層推進、時間變化或觸發劇情時，通知地圖更新：
-
-```javascript
-// 方式 A：直接調用全域物件（同域 / 外掛內）
-window.RakudaiAtlas.updateState({
-  currentStatus: {
-    region: "東京都 · 奧多摩深山",
-    weather: "暴風雨 18℃",
-    date: "10月15日 (週二)"
-  },
-  activePlaceId: "okutama_camp" // 自動鏡頭聚焦該點
-});
-
-// 方式 B：跨 iframe postMessage
-iframeElement.contentWindow.postMessage({
-  type: "atlas:state",
-  payload: {
-    currentStatus: { region: "新宿區 · 聯盟日本分部", weather: "晴朗 22℃" }
-  }
-}, "*");
-```
-
-### 2. 地圖回傳玩家行動至宿主 (Atlas → Host)
-當玩家在詳情頁點擊「🚀 前往探索」時，觸發自定義事件：
-
-```javascript
-// 監聽地圖發出的前往探索請求
-window.addEventListener("rakudai:travel", (e) => {
-  const { placeId, placeName, category, bookRef } = e.detail;
-  console.log(`玩家申請前往：${placeName} (${placeId})`);
-  // 在此調用 MVU 狀態推進或執行酒館指令
+```js
+RakudaiAtlas.updateState({
+  activePlaceId: "fence",
+  stat_data: { 场景: { 时间: "10月12日 21:00" } }
 });
 ```
 
----
+父窗口发送 `{ type: "atlas:state", payload: state }` 时使用相同结构。旧的 `currentStatus.region/weather/date` 仍可使用；`currentStatus.time` 和 `当前时间` 也可指定时段。在项目中优先读取 `stat_data.场景.时间`。预览的时段分界是 05:00 日景、16:00 夕景、19:00 夜景。
 
-## 四、 本地預覽
+前往地点会触发本页 `rakudai:travel` 事件，包含 `placeId`、`placeName`、`world`、`clusterId`、`category`、`bookRef`。iframe 只向父窗口传 `{ type: "atlas:request-travel", payload: { placeId } }`。终端核对请求窗口、当前会话和地点 ID 后，把目的地追加到聊天草稿。玩家确认发送后，由剧情与 MVU 处理移动。
 
-雙擊運行 `preview.bat`，即可在瀏覽器中體驗完整的互動地圖效果！
+## 卡内入口
+
+点击悬浮球，在轮盘底部选「地图」，或点手机顶栏「地图」。地图按可视窗口展开，顶部可返回原入口或收起终端。手机默认展开地图，点目录进入列表和详情。当前回复页的作品决定初始舞台，外观设置只改变终端配色。
+
+地图发出 `atlas:ready` 后，宿主通过 `atlas:state` 同步 `world`、`locationId`、`currentStatus` 和 `participants`。人物来自已保存的玩家资料和同地点进行中日程，位置不明时可点「当前位置」查看文字。后续轮询保留手动浏览的地图和时段。地图页面、场景图和头像缩略图由终端构建时内联。
+
+## 离线包
+
+运行所需文件是 `index.html`、`style.css`、`data.js`、`rakudai.js`、`asterisk.js`、`camera.js`、`app.js` 和 `assets/atlas/`。仓库里的旧原图、Leaflet 副本和概念稿属于制作资料。离线包仅带上述运行文件、预览入口和本说明。

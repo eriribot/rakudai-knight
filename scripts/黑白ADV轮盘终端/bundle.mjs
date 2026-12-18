@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { parse } from 'parse5';
 import sourceMap from 'source-map-js';
 import { buildKnightAvatarCatalog } from './knight-avatars.mjs';
+import { buildAtlas } from './build-terminal-atlas.mjs';
 import { buildTournamentPanel } from './build-tournament-panel.mjs';
 import { buildAsteriskApp } from './build-asterisk-app.mjs';
 import { tournamentSnapshotKey } from './terminal-tournament.js';
@@ -124,11 +125,12 @@ export function buildTerminal({ asteriskPreview = false } = {}) {
   jsModules.ASTERISK_PRESENTATION = 'asterisk-presentation.js';
   jsModules.STORY_WORLDBOOK = '../rakudai-worldbook-reader.js';
   jsModules.TERMINAL_WORLD = 'terminal-world.mjs';
+  jsModules.ATLAS_HOST = 'terminal-atlas.js';
   const portraitReservedNames = [...portraitManifest.characters, ...(portraitManifest.missingPortraits || []), ...asteriskPortraits.characters]
     .flatMap(person => [person.name, ...(person.aliases || [])])
     .concat((portraitManifest.ambiguousAliases || []).flatMap(item => item.aliases));
   const literals = { VERSION: jsString(version), STYLES: jsString(read('styles.css')), APP_HTML: jsString(html),
-    TOURNAMENT_SNAPSHOT_KEY: tournamentSnapshotKey.toString(),
+    TOURNAMENT_SNAPSHOT_KEY: tournamentSnapshotKey.toString().replace(/\r\n?/g, '\n'),
     LIME_CHARACTER_ALIASES: jsString(portraitManifest.characters.map(person => ({ name: person.name, aliases: person.aliases || [] }))),
     PORTRAIT_RESERVED_NAMES: jsString(portraitReservedNames), PLAYER_BUBBLE_CSS: jsString(read('../正文气泡/bubble.css')),
     CORRECTION_RULES: jsString(read('../../世界书规则/MVU/变量更新规则.txt')), CORRECTION_FORMAT: jsString(read('../../世界书规则/MVU/变量输出格式.txt')),
@@ -138,7 +140,8 @@ export function buildTerminal({ asteriskPreview = false } = {}) {
   literals.ASTERISK_PREVIEW = jsString(asteriskPreview === true);
   literals.ASTERISK_APP_HTML = jsString(buildAsteriskApp());
   literals.RIKKA_ICON_SRC = jsString('data:image/png;base64,' + fs.readFileSync(path.join(directory, 'assets/rikka-wiki-favicon.png')).toString('base64'));
-  literals.STYLES = jsString(read('styles.css') + '\n' + read('asterisk-shell.css'));
+  literals.ATLAS_DATA = jsString(buildAtlas());
+  literals.STYLES = jsString(read('styles.css') + '\n' + read('asterisk-shell.css') + '\n' + read('terminal-atlas.css'));
   let previous = 0;
   for (const match of main.matchAll(/\/\*__INJECT_([A-Z_]+)__\*\//g)) {
     const name = match[1];

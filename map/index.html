@@ -1,151 +1,75 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
+<!doctype html>
+<html lang="zh-CN">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>落第騎士の英雄譚 — WORLD ATLAS</title>
-  
-  <!-- Leaflet 核心地图库 (支持本地离线与无网络环境) -->
-  <link rel="stylesheet" href="assets/leaflet/leaflet.css" />
-  <script src="assets/leaflet/leaflet.js"></script>
-  
-  <!-- 自定义二游级样式表 -->
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101e25">
+  <title>双界地图册 · 落第 × 学战</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="rakudai.js"></script>
+  <script defer src="asterisk.js"></script>
+  <script defer src="camera.js"></script>
+  <script defer src="app.js"></script>
 </head>
 <body>
-  <div id="atlas-app">
-    <!-- 底图视口 -->
-    <div id="map-viewport"></div>
-
-    <!-- 飘落樱花瓣粒子容器 -->
-    <div id="cherry-petals" class="cherry-petals-container"></div>
-
-    <!-- 顶部标题与状态栏 -->
-    <header class="atlas-header">
-      <div class="header-left">
-        <img src="https://eriribot.github.io/rakudai-knight/rakudai-logo.png"
-             class="brand-logo-img"
-             alt="落第騎士の英雄譚"
-             onerror="this.src='assets/rakudai-logo.png'" />
-      </div>
-
-      <div class="header-right">
-        <div id="status-pill" class="status-pill">
-          <!-- 动态填充当前区域、天气、日期 -->
-          <span class="status-icon">📍</span>
-          <span>當前區域：<strong>東京都 · 破軍學園</strong></span>
-          <span class="divider">|</span>
-          <span>☀️ 晴朗 24℃</span>
-          <span class="divider">|</span>
-          <span>📅 10月12日 (週六)</span>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-atlas" viewBox="0 0 32 32"><path d="m16 1 3.6 9.2L28 6l-4.5 8.2L31 17l-10 2-4.8 12-2-10.4L4 26l4.6-9.1L1 14.5l10.4-2.3Z" fill="currentColor" stroke="none"/><path d="M16 3.5 14.5 15 6.3 23.8 18.6 17Z" fill="#27343a" stroke="none"/></symbol>
+    <symbol id="i-index" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14m3-10h5m-5 4h5"/></symbol>
+    <symbol id="i-find" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/></symbol>
+    <symbol id="i-stadium" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="4"/><path d="M3 12v4c2 5 16 5 18 0v-4M7 11l2-5h6l2 5"/></symbol>
+    <symbol id="i-island" viewBox="0 0 24 24"><path d="m12 2 8.6 5v10L12 22l-8.6-5V7Z"/><path d="m12 6 5.2 3v6L12 18l-5.2-3V9Zm0 0v6l5.2 3M12 12l-5.2 3"/></symbol>
+    <symbol id="i-back" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3Zm6-3v15m6-12v15"/></symbol>
+    <symbol id="i-photo" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 17l7-7 4 4 2-2 5 5"/><circle cx="16" cy="8" r="1"/></symbol>
+    <symbol id="i-travel" viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8Z"/></symbol>
+  </svg>
+  <header class="masthead">
+    <div class="brand"><svg aria-hidden="true"><use href="#i-atlas"/></svg><div><strong>双界地图册</strong><small>DUAL WORLD ATLAS</small></div></div>
+    <nav class="world-tabs" aria-label="世界舞台">
+      <button data-world="tokyo"><svg><use href="#i-home"/></svg>东京<span> · 破军学园</span></button>
+      <button data-world="osaka"><svg><use href="#i-stadium"/></svg>大阪<span> · 七星剑武祭</span></button>
+      <button data-world="asterisk"><svg><use href="#i-island"/></svg>六花<span> · 星武祭</span></button>
+    </nav>
+    <button id="toggle-index" class="index-toggle" aria-controls="book"><svg><use href="#i-index"/></svg><span>地点目录</span></button>
+  </header>
+  <main id="atlas">
+    <aside id="book" aria-label="地点图册">
+      <div id="catalog">
+        <div class="cover"><img id="cover-art" alt=""><img id="work-logo" alt="落第骑士英雄谭" hidden><div class="cover-type"><span id="cover-series"></span><h1 id="cover-title"></h1></div></div>
+        <div class="catalog-tools">
+          <div class="catalog-heading"><h2>地点目录</h2><span id="place-count"></span></div>
+          <div class="search-row"><label class="search"><svg><use href="#i-find"/></svg><input id="search" type="search" placeholder="搜索地点、人物、事件" aria-label="搜索地点、人物、事件"></label><select id="category" aria-label="地点分类"></select></div>
         </div>
+        <div id="locations" class="scroll"></div>
       </div>
-    </header>
-
-    <!-- 左侧地图册抽屉 -->
-    <aside class="atlas-sidebar">
-      <!-- 搜索栏 -->
-      <div class="sidebar-search-box">
-        <span class="search-icon">🔍</span>
-        <input type="text" id="search-input" class="search-input" placeholder="搜索地名 / 建築 / 人物 / 事件..." />
-        <button class="search-filter-btn" title="筛选与图层设置">⚙️</button>
-      </div>
-
-      <!-- 地图册面板 -->
-      <div class="atlas-panel">
-        <div class="panel-header">
-          <div class="panel-title-row">
-            <div class="panel-title-left">
-              <span class="panel-icon">📖</span>
-              <span class="panel-title">地圖冊</span>
-              <span class="panel-subtitle">WORLD ATLAS</span>
-            </div>
-            <button id="btn-close-sidebar" class="panel-close-btn" title="收起地圖冊">✕</button>
-          </div>
-          <div class="panel-tagline">記錄這個世界的每一個舞台</div>
-        </div>
-
-        <!-- 分类列表 (滚动区) -->
-        <div id="atlas-scroll-area" class="atlas-scroll-area">
-          <!-- 由 data.js 动态渲染 -->
-        </div>
-
-        <!-- 底部角色名言 -->
-        <div class="sidebar-quote-card">
-          —— 俺は、君を守るために剣を振るう。それが、俺の英雄譚だ。
-        </div>
-      </div>
+      <section id="detail" hidden aria-label="地点详情"></section>
     </aside>
-
-    <!-- 地图边缘方位提示 (还原概念图中的外部指引) -->
-    <div class="edge-indicator top-right" onclick="window.RakudaiAtlas?.updateState?.({ currentStatus: { region: '東北 · 巨門學園方面' } })">
-      至 宇都宮 · 東北方面 ↗
-    </div>
-    <div class="edge-indicator middle-right">
-      至 千葉方面 →
-    </div>
-    <div class="edge-indicator bottom-right" onclick="window.RakudaiAtlas?.updateState?.({ currentStatus: { region: '大阪灣岸 · 七星劍武祭' } })">
-      至 大阪 · 七星劍武祭 →
-    </div>
-
-    <!-- 右侧悬浮控制面板 -->
-    <div class="map-control-floating">
-      <button id="btn-toggle-sidebar" class="map-control-btn" title="折叠 / 展开地图册">📖</button>
-      <button id="btn-locate" class="map-control-btn" title="重置关东全景视角">🧭</button>
-      <button id="btn-zoom-in" class="map-control-btn" title="放大地图">➕</button>
-      <button id="btn-zoom-out" class="map-control-btn" title="缩小地图">➖</button>
-      <button id="btn-center-hagun" class="map-control-btn" title="聚焦破军学园">🎯</button>
-    </div>
-
-    <!-- 底部交互提示浮动胶囊 (对标圣地巡礼概念图) -->
-    <div class="bottom-interaction-pill">
-      拖動平移 · 滾輪縮放 · 點擊地點查看詳情
-    </div>
-
-    <!-- 底部状态栏与图例 -->
-    <footer class="atlas-footer">
-      <div class="footer-center-controls">
-        <!-- 比例尺 -->
-        <div class="scale-meter">
-          <span>0</span>
-          <div class="scale-bar"></div>
-          <span>20 km</span>
-        </div>
-
-        <!-- 交互图例 -->
-        <div class="legend-group">
-          <div class="legend-item" data-type="battle">
-            <span class="legend-icon battle">✕</span>
-            <span>戰鬥 / 事件地點</span>
-          </div>
-          <div class="legend-item" data-type="story">
-            <span class="legend-icon story">⭐</span>
-            <span>重要劇情地點</span>
-          </div>
-          <div class="legend-item" data-type="facility">
-            <span class="legend-icon facility">🏛️</span>
-            <span>設施 / 建築</span>
-          </div>
-          <div class="legend-item" data-type="nature">
-            <span class="legend-icon nature">🌲</span>
-            <span>自然 / 特殊地形</span>
-          </div>
-        </div>
+    <section class="chart" aria-label="交互地图">
+      <div class="chart-top"><div class="sheet-caption"><span class="caption-line"></span><span id="sheet-name"></span></div><div id="modes" class="segments" aria-label="地图视图"></div></div>
+      <div id="viewport" tabindex="0" aria-label="地图。方向键平移，加减键缩放，Home 复位">
+        <div id="plane"><img id="map-art" alt="" draggable="false"><div id="markers"></div></div>
+        <div id="chart-message" class="chart-message" role="status"></div>
+        <div class="compass" aria-hidden="true">N<svg viewBox="0 0 30 46"><path d="m15 2 10 34-10-7Z" fill="#dbbd85"/><path d="m15 2-10 34 10-7Z" fill="none" stroke="#dbbd85"/></svg></div>
       </div>
-
-      <div class="footer-quote">
-        剣が生んだ出会いが、きっとどこかで、誰かの光になる——
-      </div>
-    </footer>
-
-    <!-- 地点交互详情抽屉 (Detail Modal) -->
-    <div id="detail-drawer" class="detail-drawer">
-      <!-- 动态注入选中的地点数据 -->
-    </div>
-  </div>
-
-  <!-- 数据源与业务脚本 -->
-  <script src="data.js"></script>
-  <script src="app.js"></script>
+      <div class="chart-base"><button id="scene-locate" hidden><svg aria-hidden="true"><use href="#i-fit"/></svg>当前位置</button><span id="chart-note"></span><div class="camera-controls"><button id="minus" aria-label="缩小地图">−</button><output id="zoom" aria-label="缩放比例">100%</output><button id="plus" aria-label="放大地图">+</button><button id="fit" title="全图复位" aria-label="全图复位"><svg><use href="#i-fit"/></svg></button></div></div>
+    </section>
+  </main>
+  <footer><div class="edition"><i></i>离线图册</div><span id="scene-status"></span><span class="guide">拖动平移 · 滚轮或双指缩放</span></footer>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-head"><h2 id="viewer-title"></h2><button id="viewer-close" aria-label="关闭看图"><svg><use href="#i-close"/></svg></button></div>
+    <img id="viewer-image" alt="">
+    <div class="viewer-foot"><p id="viewer-caption"></p><div id="viewer-periods" class="periods"></div></div>
+  </dialog>
+  <dialog id="scene-info" aria-labelledby="scene-info-title">
+    <div class="viewer-head"><h2 id="scene-info-title">剧情当前位置</h2><button id="scene-close" aria-label="关闭剧情位置"><svg><use href="#i-close"/></svg></button></div>
+    <div id="scene-info-content"></div>
+  </dialog>
+  <div id="feedback" role="status" aria-live="polite"></div>
 </body>
 </html>

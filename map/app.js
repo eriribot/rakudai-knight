@@ -1,646 +1,575 @@
-/**
- * 落第骑士英雄谭 - WORLD ATLAS 主应用逻辑
- * 采用 OSM HOT 二次元粉彩东京底图 + 原生汉字注记 + 树状地图册抽屉 + MVU/插件桥接
- */
-
-(function () {
-  let mapInstance = null;
-  let markersMap = new Map();
-  let connectingLinesGroup = null;
-  let activePlaceId = null;
-
-  // 初始化入口
-  document.addEventListener("DOMContentLoaded", () => {
-    initMap();
-    renderMarkers();
-    drawHagunConnections();
-    updateMarkersLOD();
-    renderSidebar();
-    renderStatus();
-    initSearch();
-    initControls();
-    initPetals();
-    exposePluginBridge();
-
-    // 支持 URL 查询参数深度直达（如 ?select=shinjuku_underground_colosseum）
-    const urlParams = new URLSearchParams(window.location.search);
-    const selectParam = urlParams.get("select");
-    if (selectParam) {
-      setTimeout(() => selectPlace(selectParam), 400);
-    }
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const sheets = {...window.RAKUDAI_MAPS, asterisk:window.ASTERISK_MAP};
+  const gazetteer = new Map();
+  for (const [key, map] of Object.entries(sheets)) {
+    for (const place of map.places) gazetteer.set(place.id, {key, place});
+  }
+  const series = {
+    tokyo:['落第骑士英雄谭', '关东广域', 'KANTŌ'],
+    campus:['落第骑士英雄谭', '破军学园', 'HAGUN ACADEMY'],
+    osaka:['落第骑士英雄谭', '大阪湾岸', 'OSAKA BAY'],
+    asterisk:['学战都市 Asterisk', '六花岛', 'RIKKA']
+  };
+  const periodNames = {day:'日景', dusk:'夕景', night:'夜景'};
+  const hostStatus = {};
+  const embedded = window.parent !== window;
+  document.body.classList.toggle('embedded', embedded);
+  const asset = path => window.__RK_ATLAS_FILES__?.[path] || path;
+  let sceneWorld = null, scenePlace = null, members = [];
+  let firstScene = true, browsing = false, pendingTravel = null;
+  let key, selected = null, aerial = false, period = 'day', hostPeriod = null;
+  let visible = [], pins = [], toastTimer;
+  const camera = new AtlasCamera($('viewport'), $('plane'), (scale, zoom, resized) => {
+    $('zoom').textContent = Math.round(zoom * 100) + '%';
+    $('minus').disabled = zoom <= 1;
+    $('plus').disabled = zoom >= 5;
+    if (resized) arrangeLabels(scale);
   });
 
-  /**
-   * 初始化 Leaflet 地图
-   * 采用 OpenStreetMap Humanitarian (HOT) 实景粉彩瓦片底图，支持自由缩放平移
-   */
-  function initMap() {
-    const tokyoView = RAKUDAI_WORLD_DATA.views.tokyo || { center: [35.6600, 139.4200], zoom: 11 };
-
-    mapInstance = L.map("map-viewport", {
-      center: tokyoView.center,
-      zoom: tokyoView.zoom,
-      minZoom: 9,
-      maxZoom: 18,
-      zoomControl: false,
-      attributionControl: false
-    });
-
-    // 加载与二次元巡礼图同款的 OSM HOT 粉彩实景底图（自带原生中文/日文汉字标注、粉粉柔和色调、无水印、可自由无限缩放）
-    L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
-      subdomains: ["a", "b", "c"],
-      maxZoom: 19,
-      crossOrigin: true
-    }).addTo(mapInstance);
-
-    connectingLinesGroup = L.layerGroup().addTo(mapInstance);
-
-    // 地图点击时收起详情卡片
-    mapInstance.on("click", () => {
-      closeDetailModal();
-    });
-
-    // 缩放等级改变时更新地标细节层次 (LOD)
-    mapInstance.on("zoomend", updateMarkersLOD);
+  function node(tag, className, text) {
+    const el = document.createElement(tag);
+    if (className) el.className = className;
+    if (text != null) el.textContent = text;
+    return el;
   }
-
-  /**
-   * 根据缩放等级动态控制细节层次 (LOD)
-   * 广域全东京视角 (zoom < 13)：突出破军本部与各区大坐标，保持视野开阔清晰
-   * 校园放大视角 (zoom >= 13)：自动展开破军校内各训练场、宿舍与辐射虚线
-   */
-  function updateMarkersLOD() {
-    if (!mapInstance) return;
-    const currentZoom = mapInstance.getZoom();
-    const searchInput = document.getElementById("search-input");
-    const isSearching = searchInput && searchInput.value.trim().length > 0;
-
-    markersMap.forEach((marker, placeId) => {
-      const place = RAKUDAI_WORLD_DATA.places.find((p) => p.id === placeId);
-      if (!place) return;
-
-      // 破军校内细分微观设施：仅在校园级视角 (zoom >= 13) 展开
-      if (place.clusterId === "hagun_cluster" && !place.isMainAnchor) {
-        if (currentZoom < 13 && !isSearching) {
-          if (mapInstance.hasLayer(marker)) mapInstance.removeLayer(marker);
-        } else {
-          if (!mapInstance.hasLayer(marker)) mapInstance.addLayer(marker);
-        }
-      }
-
-      // 奥多摩深山点位：广域全景 (zoom < 12) 时隐藏，避免与左上角纯透明 Logo 产生视觉重叠；zoom >= 12 或点击集群时展开
-      if (place.clusterId === "okutama_cluster") {
-        if (currentZoom < 12 && !isSearching) {
-          if (mapInstance.hasLayer(marker)) mapInstance.removeLayer(marker);
-        } else {
-          if (!mapInstance.hasLayer(marker)) mapInstance.addLayer(marker);
-        }
-      }
+  function icon(id) {
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    const use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#i-' + id);
+    svg.setAttribute('aria-hidden', 'true');
+    svg.append(use);
+    return svg;
+  }
+  function command(label, action, iconName, className) {
+    const button = node('button', className);
+    button.type = 'button';
+    if (iconName) button.append(icon(iconName));
+    button.append(document.createTextNode(label));
+    button.addEventListener('click', action);
+    return button;
+  }
+  function showBook(open) {
+    if (!open && $('book').contains(document.activeElement)) document.activeElement.blur();
+    $('book').hidden = !open;
+    $('toggle-index').setAttribute('aria-expanded', String(open));
+    $('toggle-index').querySelector('span').textContent = embedded && open ? '回到地图' : '地点目录';
+    document.body.classList.toggle('book-open', open);
+  }
+  function renderModes() {
+    const group = $('modes');
+    group.replaceChildren();
+    function add(label, active, action, symbol) {
+      const button = command(label, action, symbol);
+      button.setAttribute('aria-pressed', String(active));
+      group.append(button);
+    }
+    if (key === 'asterisk') {
+      add('战术平面', !aerial, () => setAerial(false), 'map');
+      add('航拍全景', aerial, () => setAerial(true), 'photo');
+    } else if (key !== 'osaka') {
+      add('关东广域', key === 'tokyo', () => openSheet('tokyo'));
+      add('破军校内', key === 'campus', () => openSheet('campus'));
+    }
+  }
+  function setArt() {
+    const map = sheets[key];
+    const art = $('map-art');
+    art.alt = aerial ? '六花全岛动画远景' : map.title + '方位示意图';
+    art.src = asset(aerial ? map.aerial : map.image);
+    $('markers').hidden = aerial;
+    $('chart-message').hidden = aerial;
+    document.querySelector('.compass').hidden = aerial;
+    $('sheet-name').textContent = aerial ? '全岛航拍' : map.title;
+    $('chart-note').textContent = aerial ? 'TV 动画 · 六花全岛远景' :
+      key === 'asterisk' ? '卷首图方位 · 学园与城区' : '剧情地点示意 · 非等比例';
+    camera.compactBounds = !aerial && ({asterisk:[765,680], campus:[900,678], osaka:[950,680], tokyo:[956,678]})[key];
+    camera.reset(1000, aerial ? 562.5 : 700);
+    renderModes();
+  }
+  function setAerial(next) {
+    if (next === aerial) return;
+    aerial = next;
+    setArt();
+  }
+  function openSheet(next) {
+    if (!Object.hasOwn(sheets, next)) return;
+    if ($('viewer').open) $('viewer').close();
+    key = next;
+    selected = null;
+    aerial = false;
+    $('detail').hidden = true;
+    $('catalog').hidden = false;
+    const map = sheets[key];
+    const [work, title, latin] = series[key];
+    document.title = title + ' · 双界地图册';
+    $('cover-series').textContent = work + '  /  ' + latin;
+    $('cover-title').textContent = title;
+    $('cover-art').src = asset(map.cover || map.aerial);
+    $('work-logo').hidden = key === 'asterisk';
+    if (key !== 'asterisk') $('work-logo').src = asset('assets/atlas/rakudai/logo.webp');
+    document.querySelectorAll('[data-world]').forEach(button => {
+      if (button.dataset.world === (key === 'campus' ? 'tokyo' : key)) button.setAttribute('aria-current','page');
+      else button.removeAttribute('aria-current');
     });
-
-    if (currentZoom < 13 && !isSearching) {
-      if (mapInstance.hasLayer(connectingLinesGroup)) mapInstance.removeLayer(connectingLinesGroup);
-    } else {
-      if (!mapInstance.hasLayer(connectingLinesGroup)) mapInstance.addLayer(connectingLinesGroup);
+    $('search').value = '';
+    const categories = Array.from(new Set(map.places.map(p => p.category)));
+    $('category').replaceChildren(new Option('全部类型',''), ...categories.map(value => new Option(value, value)));
+    setArt();
+    applyFilter();
+    renderStatus();
+  }
+  function searchable(place) {
+    return [place.name, place.shortName, place.summary, place.fullDesc, place.category, place.tag,
+      place.region, place.bookRef, place.source, ...(place.characters || [])].filter(Boolean).join(' ').toLowerCase();
+  }
+  function row(place) {
+    const button = command('', () => selectPlace(place.id), null, 'catalog-row');
+    button.dataset.id = place.id;
+    const badge = node('span','list-icon');
+    const small = place.pin || (place.thumb?.includes('/thumb-') ? place.thumb : null);
+    if (small) {
+      const img = node('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      img.src = asset(small);
+      badge.append(img);
+      if (!place.pin) badge.classList.add('photo');
+    } else badge.append(icon(place.targetMap ? 'home' : place.detailOnly ? 'photo' : place.type === 'battle' ? 'stadium' : 'map'));
+    button.append(badge, node('span','row-name',place.name), icon('next'));
+    return button;
+  }
+  function applyFilter() {
+    const query = $('search').value.trim().toLowerCase(), category = $('category').value;
+    // Search the adjoining Tokyo plate as well so legacy campus locations remain discoverable.
+    const map = sheets[key];
+    const points = query && (key === 'tokyo' || key === 'campus') ?
+      [...map.places, ...sheets[key === 'tokyo' ? 'campus' : 'tokyo'].places.filter(p => !p.targetMap)] : map.places;
+    const results = points.filter(p => (!category || p.category === category) && (!query || searchable(p).includes(query)));
+    const grouped = new Map();
+    for (const place of results) {
+      const group = place.region || place.category;
+      if (!grouped.has(group)) grouped.set(group, []);
+      grouped.get(group).push(place);
+    }
+    const list = $('locations');
+    list.replaceChildren();
+    for (const [group, items] of grouped) {
+      list.append(node('h3','list-heading', group));
+      items.forEach(place => list.append(row(place)));
+    }
+    if (!results.length) list.append(node('p','empty','没有找到相符地点。'));
+    list.scrollTop = 0;
+    $('place-count').textContent = results.length + ' 处';
+    visible = results.filter(p => gazetteer.get(p.id).key === key);
+    renderPins();
+  }
+  function renderPins() {
+    const layer = $('markers');
+    layer.replaceChildren();
+    pins = [];
+    const points = visible.filter(p => !p.detailOnly);
+    const groups = new Map();
+    const filtered = $('search').value.trim() || $('category').value;
+    if (filtered) {
+      for (const place of visible.filter(p => p.detailOnly && !p.unlocated && p !== selected)) {
+        const id = place.parentId || place.id;
+        if (!groups.has(id)) groups.set(id, []);
+        groups.get(id).push(place);
+      }
+    }
+    const groupLabels = new Map();
+    for (const [id, members] of groups) {
+      const parent = gazetteer.get(id)?.place;
+      const anchor = members.length > 1 && parent ? parent : members[0];
+      if (!points.includes(anchor)) points.push(anchor);
+      if (anchor === parent && members.length > 1) groupLabels.set(anchor, (anchor.shortName || anchor.name) + ' · ' + members.length + ' 处');
+    }
+    if (selected && !selected.unlocated && !points.includes(selected)) points.push(selected);
+    if (scenePlace && scenePlace.key === key && !scenePlace.place.unlocated && !points.includes(scenePlace.place)) points.push(scenePlace.place);
+    const archives = filtered && visible.filter(p => p.unlocated).length;
+    $('chart-message').textContent = selected?.unlocated ? selected.name + ' · 原图未标位置' :
+      archives ? '目录含 ' + archives + ' 处未标位置的场景' : '';
+    for (const place of points) {
+      const pin = command('', () => selectPlace(place.id), null, 'pin');
+      pin.dataset.id = place.id;
+      pin.setAttribute('aria-label', place.name);
+      pin.classList.toggle('chosen', place === selected);
+      pin.style.left = place.x + 'px';
+      pin.style.top = place.y + 'px';
+      if (place.pin) {
+        pin.classList.add('school');
+        const img = node('img');
+        img.src = asset(place.pin);
+        img.alt = '';
+        img.draggable = false;
+        pin.append(img);
+      } else pin.append(node('span','pin-dot'));
+      const label = node('span','pin-name',groupLabels.get(place) || place.shortName || place.name);
+      pin.append(label);
+      if (place === scenePlace?.place) {
+        pin.classList.add('here');
+        pin.setAttribute('aria-label', place.name + ' · 剧情当前位置');
+        const badge = node('span','here-marker');
+        if (members.length) {
+          badge.append(avatar(members[0]));
+          if (members.length > 1) badge.append(node('span','extra-count','+' + (members.length - 1)));
+        } else badge.textContent = '现';
+        badge.setAttribute('aria-hidden', 'true');
+        pin.append(badge);
+      }
+      layer.append(pin);
+      pins.push({place, pin, label});
+    }
+    arrangeLabels(camera.base() * camera.zoom);
+  }
+  function arrangeLabels(scale) {
+    if (!scale || aerial) return;
+    const entries = pins.map(item => ({...item, x:item.place.x * scale, y:item.place.y * scale,
+      radius:item.place.pin ? item.pin.offsetWidth / 2 : 8,
+      width:item.label.offsetWidth, height:item.label.offsetHeight}));
+    const boxes = entries.map(({x,y,radius}) => ({l:x-radius,r:x+radius,t:y-radius,b:y+radius}));
+    const intersects = (a,b) => a.l < b.r + 2 && b.l < a.r + 2 && a.t < b.b + 2 && b.t < a.b + 2;
+    function priority({place}) {return place === selected ? 4 : place === scenePlace?.place ? 3 : place.pin || place.isMainAnchor ? 2 : 1}
+    for (const {pin, label, x, y, radius, width, height} of entries.sort((a,b) => priority(b) - priority(a))) {
+      const v = radius + height / 2 + 3, h = radius + width / 2 + 3;
+      const offsets = [[0,v],[0,-v],[h,0],[-h,0],[width/3,v],[-width/3,v]];
+      const boxAt = ([dx,dy]) => ({l:x+dx-width/2,r:x+dx+width/2,t:y+dy-height/2,b:y+dy+height/2});
+      const where = offsets.find(offset => !boxes.some(box => intersects(boxAt(offset), box)));
+      const [dx,dy] = where || offsets[0];
+      label.style.setProperty('--dx', dx + 'px');
+      label.style.setProperty('--dy', dy + 'px');
+      pin.classList.toggle('crowded', !where);
+      if (where) boxes.push(boxAt(where));
     }
   }
 
-  /**
-   * 渲染地图图钉徽章
-   */
-  function renderMarkers() {
-    markersMap.forEach((marker) => mapInstance.removeLayer(marker));
-    markersMap.clear();
-
-    const places = RAKUDAI_WORLD_DATA.places;
-
-    places.forEach((place) => {
-      let marker;
-
-      if (place.isMainAnchor) {
-        // 破军学园核心大图钉（带动态呼吸光环、学园校徽与悬浮概览卡）
-        const hagunIcon = L.divIcon({
-          className: "custom-marker-wrapper",
-          html: `
-            <div class="custom-marker-hagun" id="marker-${place.id}">
-              <div class="hagun-pulse-ring"></div>
-              <div class="hagun-core-circle">🏛️</div>
-              <div class="hagun-title-label">${place.name}</div>
-              <div class="hagun-preview-card" onclick="window.RakudaiAtlas.selectPlace('${place.id}')">
-                <img src="${place.thumb}" class="hagun-card-img" alt="${place.name}" onerror="this.src='assets/hagun_campus_hero.jpg'" />
-                <div class="hagun-card-body">
-                  <div class="hagun-card-title-row">
-                    <span class="hagun-card-title">${place.name}</span>
-                    <span style="color: var(--crimson-primary); font-size: 11px;">▶</span>
-                  </div>
-                  <div class="hagun-card-slogan">${place.slogan || "剣が紡ぐ、俺たちの青春——"}</div>
-                </div>
-              </div>
-            </div>
-          `,
-          iconSize: [44, 44],
-          iconAnchor: [22, 22]
-        });
-
-        marker = L.marker([place.lat, place.lng], { icon: hagunIcon, zIndexOffset: 1000 });
-      } else {
-        // 二游风格分类地标图钉
-        let typeIcon = "🏛️";
-        if (place.type === "battle") typeIcon = "⚔️";
-        if (place.type === "story") typeIcon = "⭐";
-        if (place.type === "nature") typeIcon = "🌲";
-
-        const pinIcon = L.divIcon({
-          className: "custom-pin-wrapper",
-          html: `
-            <div class="custom-pin-badge type-${place.type}" id="marker-${place.id}">
-              <span class="pin-icon-dot">${typeIcon}</span>
-              <span class="pin-label">${place.name}</span>
-            </div>
-          `,
-          iconSize: [120, 28],
-          iconAnchor: [60, 14]
-        });
-
-        marker = L.marker([place.lat, place.lng], { icon: pinIcon });
-      }
-
-      marker.on("click", (e) => {
-        L.DomEvent.stopPropagation(e);
-        selectPlace(place.id);
-      });
-
-      marker.addTo(mapInstance);
-      markersMap.set(place.id, marker);
-    });
-  }
-
-  /**
-   * 绘制破军学园本部辐射至校属训练场与生活设施的粉红虚线
-   */
-  function drawHagunConnections() {
-    connectingLinesGroup.clearLayers();
-
-    const hagun = RAKUDAI_WORLD_DATA.places.find((p) => p.isMainAnchor);
-    if (!hagun) return;
-
-    const campusPlaces = RAKUDAI_WORLD_DATA.places.filter(
-      (p) => p.clusterId === "hagun_cluster" && !p.isMainAnchor
-    );
-
-    campusPlaces.forEach((p) => {
-      const line = L.polyline(
-        [
-          [hagun.lat, hagun.lng],
-          [p.lat, p.lng]
-        ],
-        {
-          color: "#CF476F",
-          weight: 1.8,
-          opacity: 0.55,
-          dashArray: "4, 6"
-        }
-      );
-      connectingLinesGroup.addLayer(line);
-    });
-  }
-
-  /**
-   * 渲染左侧抽屉（对标 BanG Dream 圣地巡礼地图册的树状导航）
-   */
-  function renderSidebar() {
-    const scrollArea = document.getElementById("atlas-scroll-area");
-    if (!scrollArea) return;
-    scrollArea.innerHTML = "";
-
-    const groups = RAKUDAI_WORLD_DATA.groups || [];
-
-    groups.forEach((group) => {
-      const groupEl = document.createElement("div");
-      groupEl.className = `group-accordion ${group.expanded ? "open" : ""}`;
-      groupEl.id = `group-${group.id}`;
-
-      // 大区标题头（如【东京 23区+多摩】）
-      const groupHeader = document.createElement("div");
-      groupHeader.className = "group-header";
-      groupHeader.innerHTML = `
-        <div class="group-header-left">
-          <span class="group-tag-pill">${group.name}</span>
-          <span class="group-subtitle">${group.subTitle}</span>
-        </div>
-        <div class="group-header-right">
-          <span class="group-count-badge">${group.count}</span>
-          <span class="group-chevron">▼</span>
-        </div>
-      `;
-
-      groupHeader.addEventListener("click", () => {
-        groupEl.classList.toggle("open");
-      });
-
-      // 子集群与树状列表容器
-      const clustersList = document.createElement("div");
-      clustersList.className = "group-clusters-container";
-
-      (group.clusters || []).forEach((cluster) => {
-        const clusterEl = document.createElement("div");
-        clusterEl.className = "cluster-box open";
-        clusterEl.id = `cluster-${cluster.id}`;
-
-        const clusterHeader = document.createElement("div");
-        clusterHeader.className = "cluster-header";
-        clusterHeader.innerHTML = `
-          <div class="cluster-title-wrap">
-            <span class="cluster-title">${cluster.title}</span>
-            <span class="cluster-region">${cluster.region}</span>
-          </div>
-          <div class="cluster-count-badge">${cluster.count}</div>
-        `;
-
-        clusterHeader.addEventListener("click", (e) => {
-          e.stopPropagation();
-          clusterEl.classList.toggle("open");
-
-          // 点击集群标题时，地图移镜至该集群核心区域
-          if (cluster.id === "hagun_cluster") {
-            mapInstance.flyTo([35.6528, 139.3420], 14, { duration: 0.9 });
-          } else if (cluster.id === "suburb_cluster") {
-            mapInstance.flyTo([35.6550, 139.3700], 13, { duration: 0.9 });
-          } else if (cluster.id === "metro_cluster") {
-            mapInstance.flyTo([35.6930, 139.7200], 13, { duration: 0.9 });
-          } else if (cluster.id === "okutama_cluster") {
-            mapInstance.flyTo([35.8050, 139.1100], 12.5, { duration: 0.9 });
-          }
-        });
-
-        // 树状条目列表 (带 ↳ 符号)
-        const treeItemsList = document.createElement("div");
-        treeItemsList.className = "tree-items-list";
-
-        (cluster.placeIds || []).forEach((placeId) => {
-          const place = RAKUDAI_WORLD_DATA.places.find((p) => p.id === placeId);
-          if (!place) return;
-
-          let typeDotClass = `dot-${place.type}`;
-
-          const treeItem = document.createElement("div");
-          treeItem.className = "tree-item";
-          treeItem.dataset.placeId = place.id;
-          treeItem.innerHTML = `
-            <span class="tree-prefix">↳</span>
-            <span class="tree-name">${place.name}</span>
-            <span class="tree-tag-pill ${typeDotClass}">${place.tag || ""}</span>
-          `;
-
-          treeItem.addEventListener("click", (e) => {
-            e.stopPropagation();
-            selectPlace(place.id);
-          });
-
-          treeItemsList.appendChild(treeItem);
-        });
-
-        clusterEl.appendChild(clusterHeader);
-        clusterEl.appendChild(treeItemsList);
-        clustersList.appendChild(clusterEl);
-      });
-
-      groupEl.appendChild(groupHeader);
-      groupEl.appendChild(clustersList);
-      scrollArea.appendChild(groupEl);
-    });
-  }
-
-  /**
-   * 选中某地点：地图平滑飞越聚焦、高亮图钉徽章、同步侧边栏激活项并展开详情卡片
-   */
-  function selectPlace(placeId) {
-    const place = RAKUDAI_WORLD_DATA.places.find((p) => p.id === placeId);
-    if (!place) return;
-
-    activePlaceId = placeId;
-
-    // 1. 地图平滑飞至目标坐标 (如果在大景视角缩放至14级街区层)
-    const currentZoom = mapInstance.getZoom();
-    const targetZoom = currentZoom < 13 ? 14 : currentZoom;
-    mapInstance.flyTo([place.lat, place.lng], targetZoom, {
-      duration: 0.9,
-      easeLinearity: 0.25
-    });
-
-    // 2. 侧边栏条目高亮
-    document.querySelectorAll(".tree-item").forEach((el) => {
-      if (el.dataset.placeId === placeId) {
-        el.classList.add("active");
-        el.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      } else {
-        el.classList.remove("active");
-      }
-    });
-
-    // 3. 地图标记高亮动画
-    const marker = markersMap.get(placeId);
-    if (marker && !mapInstance.hasLayer(marker)) {
-      mapInstance.addLayer(marker);
+  function selectPlace(id, focusDetail = true) {
+    const entry = gazetteer.get(id);
+    if (!entry) return;
+    if ($('viewer').open && selected?.id !== id) $('viewer').close();
+    if (entry.place.targetMap) {
+      openSheet(entry.place.targetMap);
+      selectPlace('hagun_main', focusDetail);
+      return;
     }
-
-    document.querySelectorAll(".custom-pin-badge, .custom-marker-hagun").forEach((el) => {
-      el.classList.remove("selected");
-    });
-    const pinEl = document.getElementById(`marker-${place.id}`);
-    if (pinEl) pinEl.classList.add("selected");
-
-    // 4. 打开详情抽屉
-    openDetailModal(place);
+    if (key !== entry.key) openSheet(entry.key);
+    if (aerial) setAerial(false);
+    if (document.activeElement === $('search')) $('search').blur();
+    selected = entry.place;
+    showBook(true);
+    $('catalog').hidden = true;
+    $('detail').hidden = false;
+    renderDetail();
+    renderPins();
+    if (selected.unlocated) camera.reset();
+    else camera.focus(selected.x, selected.y);
+    if (focusDetail) $('detail-title').focus({preventScroll:true});
   }
-
-  /**
-   * 渲染右上角状态胶囊
-   */
+  function closeDetail(returnFocus = false) {
+    const id = selected?.id;
+    if ($('viewer').open) $('viewer').close();
+    selected = null;
+    $('detail').hidden = true;
+    $('catalog').hidden = false;
+    renderPins();
+    if (returnFocus && id) {
+      const item = [...$('locations').querySelectorAll('button')].find(button => button.dataset.id === id);
+      (item || $('search')).focus({preventScroll:false});
+    }
+  }
+  function addPeriods(container, variants, shown) {
+    for (const [value,label] of Object.entries(periodNames)) {
+      const btn = command(label, () => {
+        period = value;
+        renderDetail();
+        const scope = $('viewer').open ? $('viewer') : $('detail');
+        scope.querySelector('[data-period="' + value + '"]').focus({preventScroll:true});
+      });
+      btn.dataset.period = value;
+      btn.disabled = !variants[value];
+      btn.setAttribute('aria-pressed', String(value === shown));
+      container.append(btn);
+    }
+  }
+  function updateViewer(place, src, shown, caption) {
+    $('viewer-title').textContent = place.name;
+    $('viewer-image').src = asset(src);
+    $('viewer-image').alt = place.name;
+    $('viewer-image').className = place.imageFit || '';
+    $('viewer-caption').textContent = caption;
+    $('viewer-periods').replaceChildren();
+    if (place.images) addPeriods($('viewer-periods'), place.images, shown);
+  }
+  function renderDetail() {
+    const place = selected, detail = $('detail');
+    detail.replaceChildren();
+    const nav = node('div','detail-nav');
+    nav.append(command('返回目录', () => closeDetail(true), 'back','text-button'));
+    const parent = gazetteer.get(place.parentId)?.place;
+    if (parent) nav.append(command(parent.shortName || parent.name, () => selectPlace(parent.id), 'home','text-button'));
+    detail.append(nav);
+    const variants = place.images;
+    const shown = variants && (Object.hasOwn(variants,period) ? period : Object.keys(variants)[0]);
+    const src = variants ? variants[shown] : place.image;
+    if (src) {
+      const figure = node('figure','detail-photo');
+      if (place.imageFit === 'native' || place.imageFit === 'contain') figure.classList.add(place.imageFit);
+      const img = node('img');
+      img.src = asset(src);
+      img.alt = place.name + (shown ? ' · ' + periodNames[shown] : '');
+      const caption = [place.source, shown && periodNames[shown]].filter(Boolean).join(' · ');
+      const enlarge = command('', () => {
+        updateViewer(place, src, shown, caption);
+        $('viewer').showModal();
+      }, null, 'enlarge');
+      enlarge.setAttribute('aria-label', '查看大图 · ' + place.name);
+      enlarge.append(img, icon('fit'));
+      figure.append(enlarge, node('figcaption','',caption));
+      detail.append(figure);
+      if ($('viewer').open) updateViewer(place, src, shown, caption);
+    }
+    const body = node('div','detail-body');
+    const heading = node('h2','',place.name);
+    heading.id = 'detail-title';
+    heading.tabIndex = -1;
+    body.append(node('div','detail-kicker',[place.category,place.tag].filter(Boolean).join(' / ')), heading);
+    body.append(node('section','scene-presence'));
+    renderPresence(body.querySelector('.scene-presence'), place);
+    if (variants) {
+      const controls = node('div','periods');
+      addPeriods(controls, variants, shown);
+      body.append(controls);
+      if (shown !== period) body.append(node('p','small-note','此机位未收录' + periodNames[period] + '，当前显示' + periodNames[shown] + '。'));
+      if (hostPeriod && hostPeriod !== period) body.append(command('跟随剧情时段', () => {period = hostPeriod;renderDetail()}, null, 'text-button'));
+    }
+    body.append(node('p','', place.summary));
+    if (place.fullDesc && place.fullDesc !== place.summary) body.append(node('p','', place.fullDesc));
+    if (place.characters?.length) body.append(node('p','small-note','相关人物　' + place.characters.join('、')));
+    if (place.bookRef) body.append(node('p','bookref',place.bookRef));
+    if (key === 'asterisk' && !place.detailOnly) body.append(node('p','bookref',sheets.asterisk.reference));
+    body.append(command('前往此地', () => travelTo(place.id),'travel','travel'));
+    const children = sheets[key].places.filter(p => p.parentId === place.id);
+    if (children.length) {
+      body.append(node('h3','links-title','附近实景'));
+      children.forEach(child => body.append(row(child)));
+    }
+    if (place.relatedIds?.length) {
+      body.append(node('h3','links-title','参考机位 · 校址未标'));
+      place.relatedIds.forEach(id => body.append(row(gazetteer.get(id).place)));
+    }
+    detail.append(body);
+    detail.scrollTop = 0;
+  }
+  function travelTo(id) {
+    const entry = gazetteer.get(id);
+    if (!entry) return;
+    const p = entry.place;
+    const payload = {placeId:id, placeName:p.name, clusterId:p.clusterId || p.parentId || entry.key,
+      category:p.category, bookRef:p.bookRef || (p.detailOnly ? p.source : sheets[entry.key].reference), world:entry.key};
+    window.dispatchEvent(new CustomEvent('rakudai:travel', {detail:payload}));
+    if (embedded) {
+      pendingTravel = id;
+      window.parent.postMessage({type:'atlas:request-travel',payload:{placeId:id}}, '*');
+    }
+    feedback(embedded ? '已向宿主申请前往「' + p.name + '」' : '独立预览 · 目的地「' + p.name + '」');
+  }
+  function feedback(message) {
+    $('feedback').textContent = message;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {$('feedback').textContent = ''}, 2800);
+  }
+  function parsePeriod(value) {
+    if (typeof value !== 'string') return null;
+    const text = value.trim().toLowerCase();
+    if (Object.hasOwn(periodNames,text)) return text;
+    const clock = text.match(/(?:^|[^\d])(凌晨|上午|中午|下午|傍晚|晚上)?\s*([01]?\d|2[0-3])(?:[:：][0-5]\d|[点時时])/);
+    if (clock) {
+      let hour = Number(clock[2]);
+      if (hour < 12 && (['下午','傍晚','晚上'].includes(clock[1]) || (clock[1] === '中午' && hour <= 6))) hour += 12;
+      if (hour === 12 && clock[1] === '凌晨') hour = 0;
+      return hour < 5 || hour >= 19 ? 'night' : hour >= 16 ? 'dusk' : 'day';
+    }
+    if (/夜|晚间|晚上|凌晨/.test(text)) return 'night';
+    if (/夕|黄昏|傍晚|薄暮/.test(text)) return 'dusk';
+    if (/晨|昼|日间|白天|午|清早|早上/.test(text)) return 'day';
+    return null;
+  }
   function renderStatus() {
-    const status = RAKUDAI_WORLD_DATA.currentStatus;
-    const pill = document.getElementById("status-pill");
-    if (!pill) return;
-
-    pill.innerHTML = `
-      <span class="status-icon">📍</span>
-      <span>${status.region}</span>
-      <span class="divider">|</span>
-      <span>☀️ ${status.weather}</span>
-      <span class="divider">|</span>
-      <span>📅 ${status.date}</span>
-    `;
+    const values = [hostStatus.region || sheets[key].title, hostStatus.weather, hostStatus.date, hostStatus.time];
+    $('scene-status').textContent = values.filter(v => typeof v === 'string' && v.trim()).join('　·　');
   }
-
-  /**
-   * 打开地点详情抽屉 (Detail Modal)
-   */
-  function openDetailModal(place) {
-    const modal = document.getElementById("detail-drawer");
-    if (!modal) return;
-
-    let badgeBg = "var(--color-facility)";
-    let badgeText = "設施 / 建築";
-    if (place.type === "battle") {
-      badgeBg = "var(--color-battle)";
-      badgeText = "戰鬥 / 事件";
-    } else if (place.type === "story") {
-      badgeBg = "var(--color-story)";
-      badgeText = "重要劇情";
-    } else if (place.type === "nature") {
-      badgeBg = "var(--color-nature)";
-      badgeText = "自然 / 特殊地形";
+  function roster(items) {
+    const unique = new Map();
+    for (const person of Array.isArray(items) ? items : []) {
+      const name = typeof person?.name === 'string' ? person.name.trim() : '';
+      if (!name || unique.has(name)) continue;
+      const src = typeof person.avatar === 'string' && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(person.avatar) ? person.avatar : '';
+      unique.set(name, {name, src});
     }
-
-    const charactersHtml = (place.characters || [])
-      .map((c) => `<span class="character-chip">👤 ${c}</span>`)
-      .join("");
-
-    modal.innerHTML = `
-      <div class="detail-hero-wrap">
-        <img src="${place.thumb}" class="detail-hero-img" alt="${place.name}" onerror="this.src='assets/p1.jpg'" />
-        <div class="detail-hero-gradient"></div>
-        <button class="detail-close-btn" onclick="window.RakudaiAtlas.closeDetail()">✕</button>
-        <div class="detail-type-badge" style="background: ${badgeBg};">${badgeText}</div>
-      </div>
-      <div class="detail-content">
-        <div>
-          <div class="detail-title">${place.name}</div>
-          <div class="detail-subtitle">${place.tag ? `「${place.tag}」` : ""}</div>
-        </div>
-        <div class="detail-citation-pill">
-          <span>📖 原作出典：</span>
-          <span>${place.bookRef || "官方設定資料"}</span>
-        </div>
-        ${charactersHtml ? `<div class="detail-characters-row">${charactersHtml}</div>` : ""}
-        <div class="detail-body-text">${place.fullDesc || place.shortDesc}</div>
-        <div class="detail-actions">
-          <button class="btn-primary" onclick="window.RakudaiAtlas.travelTo('${place.id}')">
-            <span>🚀 前往探索</span>
-          </button>
-          <button class="btn-secondary" onclick="window.RakudaiAtlas.closeDetail()">
-            關閉
-          </button>
-        </div>
-      </div>
-    `;
-
-    modal.classList.add("active");
-    document.getElementById("atlas-app")?.classList.add("detail-open");
+    return Array.from(unique.values());
   }
-
-  /**
-   * 关闭地点详情
-   */
-  function closeDetailModal() {
-    const modal = document.getElementById("detail-drawer");
-    if (modal) modal.classList.remove("active");
-    document.getElementById("atlas-app")?.classList.remove("detail-open");
-    document.querySelectorAll(".tree-item").forEach((el) => el.classList.remove("active"));
-    document.querySelectorAll(".custom-pin-badge, .custom-marker-hagun").forEach((el) => {
-      el.classList.remove("selected");
-    });
-    activePlaceId = null;
+  function avatar(person) {
+    const chip = node('span','person-avatar',Array.from(person.name)[0]);
+    chip.setAttribute('aria-hidden', 'true');
+    if (person.src) {
+      const image = node('img');
+      image.alt = '';
+      image.addEventListener('error', () => image.remove(), {once:true});
+      image.src = person.src;
+      chip.append(image);
+    }
+    return chip;
   }
-
-  /**
-   * 搜索功能（支持地名、人物、剧情标签模糊检索并高亮地图与侧边栏）
-   */
-  function initSearch() {
-    const searchInput = document.getElementById("search-input");
-    if (!searchInput) return;
-
-    searchInput.addEventListener("input", (e) => {
-      const keyword = e.target.value.trim().toLowerCase();
-      if (!keyword) {
-        // 重置所有显示
-        markersMap.forEach((marker) => marker.setOpacity(1.0));
-        document.querySelectorAll(".tree-item").forEach((item) => (item.style.display = "flex"));
-        return;
+  function renderPresence(section, place) {
+    if (!section) return;
+    section.replaceChildren();
+    if (place && place !== scenePlace?.place) { section.hidden = true; return }
+    section.hidden = false;
+    if (place) section.append(node('p','presence-title','剧情当前位置 · ' + place.name));
+    if (members.length) {
+      const list = node('ul','roster');
+      list.setAttribute('aria-label','在场人物');
+      for (const person of members) {
+        const item = node('li');
+        item.append(avatar(person), node('span','',person.name));
+        list.append(item);
       }
-
-      const matchedPlaces = RAKUDAI_WORLD_DATA.places.filter((p) => {
-        const nameMatch = p.name.toLowerCase().includes(keyword);
-        const charMatch = (p.characters || []).some((c) => c.toLowerCase().includes(keyword));
-        const descMatch = (p.fullDesc || p.shortDesc || "").toLowerCase().includes(keyword);
-        const tagMatch = (p.tag || "").toLowerCase().includes(keyword);
-        return nameMatch || charMatch || descMatch || tagMatch;
-      });
-
-      const matchedIds = new Set(matchedPlaces.map((p) => p.id));
-
-      // 地图图钉过滤透明度
-      markersMap.forEach((marker, id) => {
-        if (matchedIds.has(id)) {
-          marker.setOpacity(1.0);
-        } else {
-          marker.setOpacity(0.18);
-        }
-      });
-
-      // 侧边栏条目过滤
-      document.querySelectorAll(".tree-item").forEach((item) => {
-        const pid = item.dataset.placeId;
-        item.style.display = matchedIds.has(pid) ? "flex" : "none";
-      });
-
-      // 聚焦至第一个匹配点
-      if (matchedPlaces.length > 0) {
-        const first = matchedPlaces[0];
-        mapInstance.flyTo([first.lat, first.lng], 13, { duration: 0.6 });
-      }
-    });
-  }
-
-  /**
-   * 初始化交互控制按钮
-   */
-  function initControls() {
-    // 缩放控制
-    document.getElementById("btn-zoom-in")?.addEventListener("click", () => mapInstance.zoomIn());
-    document.getElementById("btn-zoom-out")?.addEventListener("click", () => mapInstance.zoomOut());
-
-    // 聚焦破军学园
-    document.getElementById("btn-center-hagun")?.addEventListener("click", () => {
-      const hagun = RAKUDAI_WORLD_DATA.places.find((p) => p.isMainAnchor);
-      if (hagun) {
-        mapInstance.flyTo([hagun.lat, hagun.lng], 14, { duration: 1.0 });
-      }
-    });
-
-    // 重置东京全域大景视角
-    document.getElementById("btn-locate")?.addEventListener("click", () => {
-      const view = RAKUDAI_WORLD_DATA.views.tokyo || { center: [35.6600, 139.4200], zoom: 11 };
-      mapInstance.flyTo(view.center, view.zoom, { duration: 1.2 });
-      closeDetailModal();
-    });
-
-    // 切换折叠左侧侧边栏
-    const toggleSidebar = () => {
-      const sidebar = document.querySelector(".atlas-sidebar");
-      if (sidebar) sidebar.classList.toggle("collapsed");
-    };
-    document.getElementById("btn-toggle-sidebar")?.addEventListener("click", toggleSidebar);
-    document.getElementById("btn-close-sidebar")?.addEventListener("click", toggleSidebar);
-
-    // 图例类型过滤点击
-    document.querySelectorAll(".legend-item").forEach((item) => {
-      item.addEventListener("click", () => {
-        const type = item.dataset.type;
-        markersMap.forEach((marker, id) => {
-          const place = RAKUDAI_WORLD_DATA.places.find((p) => p.id === id);
-          if (place) {
-            if (place.type === type || place.isMainAnchor) {
-              marker.setOpacity(1.0);
-            } else {
-              marker.setOpacity(marker.options.opacity === 0.2 ? 1.0 : 0.2);
-            }
-          }
-        });
-      });
-    });
-  }
-
-  /**
-   * 樱花飘落轻量动画特效
-   */
-  function initPetals() {
-    const container = document.getElementById("cherry-petals");
-    if (!container) return;
-
-    const PETAL_COUNT = 16;
-    for (let i = 0; i < PETAL_COUNT; i++) {
-      const petal = document.createElement("div");
-      petal.className = "petal";
-      const size = Math.random() * 8 + 8;
-      petal.style.width = `${size}px`;
-      petal.style.height = `${size * 1.3}px`;
-      petal.style.left = `${Math.random() * 100}%`;
-      petal.style.animationDuration = `${Math.random() * 5 + 6}s`;
-      petal.style.animationDelay = `${Math.random() * 5}s`;
-      container.appendChild(petal);
+      section.append(list);
     }
   }
-
-  /**
-   * 提示吐司
-   */
-  function alertToast(msg) {
-    const toast = document.createElement("div");
-    toast.className = "map-toast-pill";
-    toast.innerText = msg;
-    document.body.appendChild(toast);
-    setTimeout(() => {
-      toast.style.opacity = "0";
-      toast.style.transition = "opacity 0.3s";
-      setTimeout(() => toast.remove(), 300);
-    }, 2200);
+  function renderSceneInfo() {
+    const content = $('scene-info-content');
+    content.replaceChildren();
+    const destination = scenePlace?.place.name || hostStatus.region || '地点待定';
+    content.append(node('p','',destination));
+    if (!scenePlace || scenePlace.place.unlocated) content.append(node('p','scene-muted','图册暂无对应坐标'));
+    const people = node('div','scene-presence');
+    renderPresence(people, null);
+    content.append(people);
+  }
+  function locate(open = true) {
+    if (!scenePlace) {
+      if (open) { renderSceneInfo(); $('scene-info').showModal() }
+      return;
+    }
+    if (open) {
+      selectPlace(scenePlace.place.id);
+      if (embedded && matchMedia('(max-width:700px)').matches && !scenePlace.place.unlocated) {
+        showBook(false);
+        $('viewport').focus({preventScroll:true});
+      }
+    } else {
+      if (key !== scenePlace.key) openSheet(scenePlace.key);
+      if (!scenePlace.place.unlocated) camera.focus(scenePlace.place.x, scenePlace.place.y);
+    }
+  }
+  function updateState(state) {
+    if (!state || typeof state !== 'object') return;
+    const status = state.currentStatus || {};
+    const previousRegion = hostStatus.region;
+    const previousPlace = scenePlace;
+    const previousWorld = sceneWorld;
+    for (const field of ['region','weather','date','time']) {
+      if (typeof status[field] === 'string') hostStatus[field] = status[field];
+    }
+    const world = Object.hasOwn(sheets,state.world) ? state.world : null;
+    if (world) sceneWorld = world;
+    const hasLocation = Object.hasOwn(state,'locationId');
+    const hasActive = Object.hasOwn(state,'activePlaceId');
+    if (hasLocation || hasActive) {
+      const candidate = gazetteer.get(hasLocation ? state.locationId : state.activePlaceId);
+      const tokyoPair = ['campus','tokyo'].includes(world) && ['campus','tokyo'].includes(candidate?.key);
+      scenePlace = candidate && (!world || candidate.key === world || tokyoPair) ? candidate : null;
+      if (scenePlace?.place.targetMap) scenePlace = gazetteer.get('hagun_main');
+      if (!world && scenePlace) sceneWorld = scenePlace.key;
+    } else if (sceneWorld !== previousWorld || hostStatus.region !== previousRegion) {
+      scenePlace = null;
+    }
+    const changedScene = scenePlace !== previousPlace || sceneWorld !== previousWorld || hostStatus.region !== previousRegion;
+    const nextMembers = Object.hasOwn(state,'participants') ? roster(state.participants) : changedScene ? [] : members;
+    const changedMembers = nextMembers.length !== members.length || nextMembers.some((p,i) => p.name !== members[i].name || p.src !== members[i].src);
+    members = nextMembers;
+    const time = state.stat_data?.场景?.时间 ?? state.当前时间 ?? status.time ?? status.period;
+    const next = parsePeriod(time);
+    const oldPeriod = period;
+    if (time != null) {
+      if (next && (!hostPeriod || period === hostPeriod)) period = next;
+      hostPeriod = next;
+      if (typeof time === 'string') hostStatus.time = time;
+    }
+    const hasScene = world || hasLocation || hasActive || hostStatus.region || members.length;
+    if (firstScene && hasScene) {
+      firstScene = false;
+      if (!browsing) {
+        if (hasActive && !hasLocation && scenePlace) selectPlace(scenePlace.place.id, false);
+        else if (scenePlace) locate(false);
+        else if (sceneWorld) openSheet(sceneWorld);
+      }
+    }
+    if (oldPeriod !== period && selected?.images) {
+      const scroll = $('detail').scrollTop;
+      renderDetail();
+      $('detail').scrollTop = scroll;
+    }
+    if (changedScene || changedMembers) {
+      renderPins();
+      if (selected) renderPresence($('detail').querySelector('.scene-presence'), selected);
+      if ($('scene-info').open) renderSceneInfo();
+    }
+    $('scene-locate').hidden = !hasScene && firstScene;
+    $('scene-locate').title = scenePlace?.place.name || hostStatus.region || '剧情当前位置';
+    renderStatus();
   }
 
-  /**
-   * 暴露给 SillyTavern 插件、Tavern Helper、EJS 与 MVU 调用的标准桥接接口
-   */
-  function exposePluginBridge() {
-    window.RakudaiAtlas = {
-      // 外部驱动选中地点
-      selectPlace: (placeId) => {
-        selectPlace(placeId);
-      },
-
-      // 关闭详情
-      closeDetail: closeDetailModal,
-
-      // 玩家申请前往
-      travelTo: (placeId) => {
-        const place = RAKUDAI_WORLD_DATA.places.find((p) => p.id === placeId);
-        if (!place) return;
-
-        alertToast(`🚀 已申請前往【${place.name}】！正在通知宿主進行劇情判定...`);
-
-        // 派发自定义事件给酒馆宿主插件
-        window.dispatchEvent(
-          new CustomEvent("rakudai:travel", {
-            detail: {
-              placeId: place.id,
-              placeName: place.name,
-              clusterId: place.clusterId,
-              bookRef: place.bookRef
-            }
-          })
-        );
-
-        if (window.parent && window.parent !== window) {
-          window.parent.postMessage(
-            {
-              type: "atlas:request-travel",
-              payload: {
-                placeId: place.id,
-                placeName: place.name,
-                clusterId: place.clusterId
-              }
-            },
-            "*"
-          );
-        }
-      },
-
-      // 宿主更新状态 (MVU 同步)
-      updateState: (newState) => {
-        if (newState.currentStatus) {
-          Object.assign(RAKUDAI_WORLD_DATA.currentStatus, newState.currentStatus);
-          renderStatus();
-        }
-        if (newState.activePlaceId) {
-          selectPlace(newState.activePlaceId);
-        }
+  document.addEventListener('pointerdown', () => {browsing = true}, {once:true,capture:true});
+  document.addEventListener('keydown', () => {browsing = true}, {once:true,capture:true});
+  $('scene-locate').addEventListener('click', () => locate());
+  $('scene-close').addEventListener('click', () => $('scene-info').close());
+  $('toggle-index').addEventListener('click', () => showBook($('book').hidden));
+  $('viewport').addEventListener('click', event => {
+    if (selected && !event.target.closest('.pin')) closeDetail();
+  });
+  $('search').addEventListener('input', applyFilter);
+  $('category').addEventListener('change', applyFilter);
+  $('plus').addEventListener('click', () => camera.setZoom(camera.zoom * 1.3));
+  $('minus').addEventListener('click', () => camera.setZoom(camera.zoom / 1.3));
+  $('fit').addEventListener('click', () => camera.reset());
+  document.querySelectorAll('[data-world]').forEach(button => button.addEventListener('click', () => {
+    openSheet(button.dataset.world);
+    if (embedded && matchMedia('(max-width:700px)').matches) showBook(false);
+  }));
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || $('viewer').open || $('scene-info').open) return;
+    event.preventDefault();
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) event.target.blur();
+    else if (selected && !$('book').hidden) closeDetail(true);
+    else if (embedded) window.parent.postMessage({type:'atlas:close'}, '*');
+    else if (!$('book').hidden) showBook(false);
+  });
+  $('viewer-close').addEventListener('click', () => $('viewer').close());
+  $('viewer').addEventListener('close', () => {
+    if (selected && !$('detail').hidden) $('detail').querySelector('.enlarge')?.focus({preventScroll:true});
+  });
+  window.RakudaiAtlas = {selectPlace, closeDetail:() => closeDetail(), travelTo, updateState};
+  window.addEventListener('message', event => {
+    if (event.source !== window.parent) return;
+    if (event.data?.type === 'atlas:state') updateState(event.data.payload);
+    if (event.data?.type === 'atlas:travel-result') {
+      const result = event.data.payload;
+      if (pendingTravel && result?.placeId === pendingTravel && typeof result.message === 'string') {
+        pendingTravel = null;
+        feedback(result.message);
       }
-    };
-
-    window.addEventListener("message", (event) => {
-      if (!event.data || typeof event.data !== "object") return;
-      if (event.data.type === "atlas:state") {
-        window.RakudaiAtlas.updateState(event.data.payload);
-      }
-    });
-  }
+    }
+  });
+  const srcdoc = location.href === 'about:srcdoc';
+  const params = new URLSearchParams(srcdoc ? '' : location.search);
+  const initial = params.get('world') || (!srcdoc && location.hash.slice(1));
+  showBook(!embedded || !matchMedia('(max-width:700px)').matches);
+  openSheet(Object.hasOwn(sheets,initial) ? initial : 'tokyo');
+  if (params.get('select')) { selectPlace(params.get('select'), false); browsing = true }
+  if (embedded) window.parent.postMessage({type:'atlas:ready'}, '*');
 })();
