@@ -46,7 +46,7 @@ kbd { padding: 2px 5px; border: 1px solid #8096ac4f; border-radius: 2px; font-si
   position: relative; flex: 1; min-height: 370px; isolation: isolate; overflow: hidden;
 }
 .arena-art, .arena-shade { position: absolute; inset: 0; pointer-events: none; }
-.arena-art { z-index: -3; background: #25374c url('assets/arena-duel.png') center 53% / cover no-repeat; }
+.arena-art { z-index: -3; background: #25374c url('../media/27533ee3a5de3a7b0ea7.webp') center 53% / cover no-repeat; }
 .arena-shade { z-index: -2; background: linear-gradient(0deg, #0d1725 0, #0d17253b 24%, transparent 46%), linear-gradient(90deg, #08132225, transparent 28%, transparent 72%, #20131922); }
 .intent { position: absolute; z-index: 5; left: calc(var(--enemy-x) + 11%); bottom: calc(var(--fighter-ground) + var(--actor-height) * .68); transform: translateX(-50%); width: 185px; padding: 9px 12px 10px; border: 1px solid #df8a71a6; border-radius: 5px 5px 0 0; color: #f4ebe6; text-align: center; background: linear-gradient(160deg, #1a1d2bf0, #241b22ed); box-shadow: 0 5px 18px #05091255; }
 .intent::after { content: ""; position: absolute; bottom: -6px; left: 26px; width: 10px; height: 10px; transform: rotate(45deg); background: #2b2028; border-right: 1px solid #df8a71a6; border-bottom: 1px solid #df8a71a6; }

@@ -69,6 +69,38 @@ def load_manifest(path):
     return manifest
 
 
+def verify_media(files):
+    """Protect both the original card URLs and the content-addressed WebP URLs."""
+    planned = {rel.as_posix(): (source, size) for rel, source, size in files}
+    if "media-webp.json" not in planned:
+        raise ValueError("Missing media-webp.json")
+    media = json.loads(planned["media-webp.json"][0].read_text(encoding="utf-8"))
+    paths = media.get("paths")
+    legacy = media.get("legacy")
+    if media.get("version") != 1 or not isinstance(paths, dict) or not paths or not isinstance(legacy, list):
+        raise ValueError("Invalid media-webp.json")
+    for name in [*paths, *legacy]:
+        if safe_relative(name).as_posix() not in planned:
+            raise ValueError(f"Legacy image missing or excluded from Pages: {name}")
+    checked = set()
+    for original, name in paths.items():
+        if not re.fullmatch(r"media/[0-9a-f]{20}\.webp", name) or name not in planned:
+            raise ValueError(f"Missing WebP for {original}: {name}")
+        source, size = planned[name]
+        if size >= planned[original][1]:
+            raise ValueError(f"No size benefit for {original}: {name}")
+        if name in checked:
+            continue
+        data = source.read_bytes()
+        if (data[:4] != b"RIFF" or data[8:12] != b"WEBP"
+                or int.from_bytes(data[4:8], "little") + 8 != size
+                or data[12:16] not in (b"VP8L", b"VP8X")
+                or hashlib.sha256(data).hexdigest()[:20] != source.stem):
+            raise ValueError(f"Invalid WebP data or checksum: {name}")
+        checked.add(name)
+    return len(checked), len(set(paths).union(legacy))
+
+
 def build_plan(root, manifest):
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=root)
     files = []
@@ -138,6 +170,7 @@ def main():
         raise ValueError(f"Output must be a new or empty directory; nothing was deleted: {output}")
     manifest = load_manifest(ROOT / "pages-op.json")
     files, total, excluded_count = build_plan(ROOT, manifest)
+    webp_count, legacy_count = verify_media(files)
     if args.op_file:
         local_op = Path(os.path.abspath(args.op_file))
         reject_links(local_op)
@@ -147,6 +180,8 @@ def main():
     summary = {
         "output": str(output),
         "tracked_files_to_copy": len(files),
+        "verified_webp_files": webp_count,
+        "preserved_legacy_paths": legacy_count,
         "excluded_tracked_files": excluded_count,
         "site_bytes_including_op": total,
         "site_MiB_including_op": round(total / 1024**2, 2),

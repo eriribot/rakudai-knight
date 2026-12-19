@@ -89,7 +89,7 @@
   width: calc(var(--ikki-unit) * var(--ikki-frame-w));
   height: calc(var(--ikki-unit) * var(--ikki-frame-h));
   margin: 0;
-  background-image: url('assets/ikki-motion.png');
+  background-image: url('../media/edb9902aae2458f8a9b8.webp');
   background-size: calc(var(--ikki-unit) * 1536) calc(var(--ikki-unit) * 1024);
   background-position: calc(var(--ikki-unit) * var(--ikki-src-x) * -1) calc(var(--ikki-unit) * var(--ikki-src-y) * -1);
   background-repeat: no-repeat;

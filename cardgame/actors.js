@@ -7,7 +7,7 @@
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const frameIndex = Object.freeze({ idle: 5, 'walk-a': 0, 'walk-b': 1, 'walk-c': 2, windup: 3, slash: 4, guard: 5 });
   const assetPaths = [
-    'assets/ikki-anime-two-pose-v3.png', 'assets/stella-anime-motion-v2.png'
+    '../media/b9aec60927a6c39a9e0d.webp', '../media/fcf6f08cb95430451692.webp'
   ];
   let revision = 0;
 

@@ -7,6 +7,7 @@ import { TOURNAMENT_CANON } from '../scripts/rakudai-tournament-background.mjs';
 const directory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(directory, '../resource/knightavatars');
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json'), 'utf8'));
+const { paths } = JSON.parse(fs.readFileSync(path.join(directory, '../media-webp.json'), 'utf8'));
 const context = { window: {} };
 vm.runInNewContext(fs.readFileSync(path.join(directory, 'data.js'), 'utf8'), context);
 const players = context.window.TOURNAMENT_DATA.players;
@@ -19,7 +20,8 @@ for (const character of manifest.characters) {
   const source = path.join(root, character.displayFile || character.file);
   const target = 'assets/' + character.id + path.extname(source);
   fs.copyFileSync(source, path.join(directory, target));
-  for (const name of aliases) byName[normalize(name)] = target;
+  const webp = paths['resource/knightavatars/' + (character.displayFile || character.file)];
+  for (const name of aliases) byName[normalize(name)] = webp ? '../' + webp : target;
 }
 for (const [id, player] of Object.entries(players)) {
   if (byName[normalize(player.name)]) byId[id] = byName[normalize(player.name)];

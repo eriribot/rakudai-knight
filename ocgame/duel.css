@@ -74,7 +74,7 @@ dialog {
 }
 .scenery {
   z-index: -3;
-  background: url("assets/arena.png") center 43% / cover;
+  background: url("../media/27533ee3a5de3a7b0ea7.webp") center 43% / cover;
   filter: saturate(0.64) brightness(0.69);
 }
 .vignette {

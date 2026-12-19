@@ -17,7 +17,7 @@
     "provenance": "derived-imagegen-cutout",
     "source": "user-provided-reference",
     "notes": "使用内置 imagegen 从用户提供的绫辻绚濑参考提取透明盾边与底部花饰；不是官网原始空框。遮罩为对应轮廓的SVG。",
-    "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/shield-frame.png"
+    "imageUrl": "https://eriribot.github.io/rakudai-knight/media/33b1ed519e23f504df5f.webp"
   },
   "characters": [
     {
@@ -39,7 +39,7 @@
       "width": 172,
       "height": 249,
       "sha256": "c1aa07045f00041d0602657929990df12bfe5f0e211b90e5b0c6bb3f97c9bc7a",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/ikki.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/4c5e4ad2aba997b3f8af.webp"
     },
     {
       "id": "stella",
@@ -61,7 +61,7 @@
       "width": 172,
       "height": 249,
       "sha256": "22e0a4ddd11c110e44f551e1e7094e110a333973ee22b2cb5108325f5cc3d38a",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/stella.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/1dff6ce7a577ca77c4f8.webp"
     },
     {
       "id": "shizuku",
@@ -81,7 +81,7 @@
       "width": 172,
       "height": 249,
       "sha256": "76cd763eb54496c8a8d7e9bc8342c443e56be5a7887582e280a61ed164c7e8c6",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/shizuku.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/f12ac075a7bbb86163b3.webp"
     },
     {
       "id": "ayase",
@@ -105,7 +105,7 @@
       "width": 172,
       "height": 249,
       "sha256": "05d897307eae2cf1e9b68afa45e924717d825b505128758a8fa037ecdb645142",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/ayase.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/2695488d2de5dc2bf49e.webp"
     },
     {
       "id": "toka",
@@ -126,7 +126,7 @@
       "width": 172,
       "height": 249,
       "sha256": "186250c240708672366657fdf59bd417f0ffe130a332c11d436367cd22245463",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/toka.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/87500c1ae56dadd38d5b.webp"
     },
     {
       "id": "itsuki",
@@ -146,7 +146,7 @@
       "width": 172,
       "height": 249,
       "sha256": "7022e2738e4f6a317be972e95da5f103f2e9f226f2e4f9e95ae400bdaf64298c",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/itsuki.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/4dfd490ea7a70dab7ee9.webp"
     },
     {
       "id": "ouma",
@@ -167,7 +167,7 @@
       "width": 172,
       "height": 249,
       "sha256": "a6be886848dd32be84c17e1fb83ade6e6a6933d6a17ecd992251e3d2a9500e57",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/ouma.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/9adbc6a66695a6fc540a.webp"
     },
     {
       "id": "edelweiss",
@@ -188,7 +188,7 @@
       "width": 172,
       "height": 249,
       "sha256": "3eecdd710e24eac22820c725f2305370b028dd0a993d0cd8cad88822d35a8b54",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/edelweiss.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/f73efe6af2bf83098ba8.webp"
     },
     {
       "id": "yuudai",
@@ -207,7 +207,7 @@
       "width": 172,
       "height": 249,
       "sha256": "48ecaae18cbbf038b6a5bdf483ad31742557dc482804cf919d0151ab9b0865ae",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/yuudai.png"
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/fea0a98f517cce0ea7ef.webp"
     },
     {
       "id": "nagi",
@@ -233,7 +233,7 @@
       "width": 132,
       "height": 165,
       "sha256": "38b2d0097ce6fcfc873be87403241b5e6fb29ad4a3b583633d12fe8e5f04a084",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/nagi.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/1e03e1052efe6fd624e0.webp",
       "displayFile": "prepared/nagi.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -278,7 +278,7 @@
       "width": 132,
       "height": 165,
       "sha256": "d0b83a6c8da72f93e59185ecb149d45535cec423ea888335a1c0a70fbf2f88b2",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kirihara.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/5d95dfd40031fd8fd728.webp",
       "displayFile": "prepared/kirihara.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -325,7 +325,7 @@
       "width": 132,
       "height": 165,
       "sha256": "7a9614a7cc9f96a77b593111b4afe1415166cb13949303fcb7ab4642109b5a46",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kuraudo.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/bcca00a42c9a1fbfd4c3.webp",
       "displayFile": "prepared/kuraudo.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -374,7 +374,7 @@
       "width": 132,
       "height": 165,
       "sha256": "bd6e3cf79c49c4ba727d99b15b474093a4b59a46a21dfe1371c8f6d835fbdfa8",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/renren.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/818e3dd4c1d7bfab1203.webp",
       "displayFile": "prepared/renren.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -422,7 +422,7 @@
       "width": 132,
       "height": 165,
       "sha256": "7d44d9cac526cd240df3a796da92b33dd4df609264c1af19fe0ea5cfdc2a2dd9",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/misogi.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/dd9352e2770461a57b94.webp",
       "displayFile": "prepared/misogi.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -469,7 +469,7 @@
       "width": 132,
       "height": 165,
       "sha256": "74098af66c42931ad749b24aa6609c2fae4c4c3942b72ad5cbc555ec8cd84f3d",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kanata.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/5d0d0c6940e08374b705.webp",
       "displayFile": "prepared/kanata.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -519,7 +519,7 @@
       "width": 640,
       "height": 360,
       "sha256": "3d244e0535205ca75e57a73a946f665e9da88bd15c1e4f852fa130e116faafdf",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/nene.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/8c6b53168b05a3d6cdb6.webp",
       "displayFile": "prepared/nene.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -568,7 +568,7 @@
       "width": 640,
       "height": 360,
       "sha256": "8e2c35bfa606a3cd5f69601530e1bd600d55f3b68add2650c384ad9df11c5999",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kurono.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/5ec56ac96dce59f9ffb7.webp",
       "displayFile": "prepared/kurono.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -603,7 +603,7 @@
       "width": 640,
       "height": 360,
       "sha256": "66b106f61567a9e8c6bb16df8301909a5b284bd65db0842ff9c744f7cd7239c1",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/yuri.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/f06d31adc1edab90f82a.webp",
       "displayFile": "prepared/yuri.png",
       "preparation": {
         "method": "closed-shield-region-face-aware-crop-v1",
@@ -648,7 +648,7 @@
       "width": 1544,
       "height": 2048,
       "sha256": "62596a7bd0668571cb1f43faa364ac089ed73edc7ebe7ec91e5c289f28bcd867",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/iris.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/7b87fc9fd59d2a4e2681.webp",
       "identityEvidence": "research/epub/character-evidence.json#iris",
       "imageVariant": "white-green-qipao",
       "displayFile": "prepared/iris.png",
@@ -702,7 +702,7 @@
       "width": 1592,
       "height": 1200,
       "sha256": "75cf138d6b93c6c596ec1eb9286d602f86124601262554198d32bb15199580b6",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/uri.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/7655d10cd4080eb10ce1.webp",
       "identityEvidence": "research/epub/character-evidence.json#uri",
       "displayFile": "prepared/uri.png",
       "preparation": {
@@ -740,7 +740,7 @@
       "width": 1592,
       "height": 1200,
       "sha256": "75dc1db0adbf947d526b92d4ef98c3962f79a68bbd381f08d2c952315a31edb9",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/or_gaule.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/50a93d694c5a855a3bea.webp",
       "identityEvidence": "research/epub/character-evidence.json#or_gaule",
       "imageVariant": "childhood-memory",
       "displayFile": "prepared/or_gaule.png",
@@ -783,7 +783,7 @@
       "width": 1592,
       "height": 1200,
       "sha256": "75dc1db0adbf947d526b92d4ef98c3962f79a68bbd381f08d2c952315a31edb9",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/wallenstein.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/007d9ffd3ceae074a7d9.webp",
       "identityEvidence": "research/epub/character-evidence.json#wallenstein",
       "displayFile": "prepared/wallenstein.png",
       "preparation": {
@@ -818,7 +818,7 @@
       "width": 2352,
       "height": 1776,
       "sha256": "2ae42c80bff67c163408cf2773437aad3b70ffd5da3f7fbd7a814452838bd344",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kiriko.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/d3e40070ecc591a38f22.webp",
       "identityEvidence": "research/epub/character-evidence.json#kiriko",
       "displayFile": "prepared/kiriko.png",
       "preparation": {
@@ -870,7 +870,7 @@
       "width": 2353,
       "height": 1654,
       "sha256": "b82d80e24674d1509072e01e4ca77eebfefb65c2aec482eab15ab6d872972cf1",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/sara.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/875e6564a70f7609bf6c.webp",
       "identityEvidence": "research/epub/character-evidence.json#sara",
       "displayFile": "prepared/sara.png",
       "preparation": {
@@ -929,7 +929,7 @@
       "width": 700,
       "height": 1000,
       "sha256": "a4d646adeb9caa9d328173fe7dc2aa3ccfc59e31338bfb1199d5409c26072355",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/rinna.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/5b47c311a7fd5fa8a5c2.webp",
       "identityEvidence": "research/epub/character-evidence.json#rinna",
       "colorization": {
         "type": "ai-colorized-derivative",
@@ -993,7 +993,7 @@
       "width": 1674,
       "height": 1200,
       "sha256": "05cbc99c5aa0fc168fb978c77242de943fa7ab43207f6376f00ebf0f56a908f9",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/ein.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/1d6b24ab02e391895c4c.webp",
       "identityEvidence": "research/epub/character-evidence.json#ein",
       "displayFile": "prepared/ein.png",
       "preparation": {
@@ -1046,7 +1046,7 @@
       "width": 1061,
       "height": 1600,
       "sha256": "522938ed04fd940dc5d2c6465b4f377b527736a8b4df7418e26954301b6908ef",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/rai.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/68cf7d10178a70bfe5c8.webp",
       "identityEvidence": "research/epub/character-evidence.json#rai",
       "colorization": {
         "type": "ai-colorized-derivative",
@@ -1110,7 +1110,7 @@
       "width": 2352,
       "height": 1776,
       "sha256": "8eb2923f55025f48385de5dd4afe20de9b9311dbebc26e00b042e84e357d9652",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/momiji.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/8c5d8025e94ef3534709.webp",
       "identityEvidence": "research/epub/character-evidence.json#momiji",
       "aliasNotes": {
         "浅桦/淺樺": "用户在本次对话中使用的简称，仅用于头像匹配；标准姓名为浅木椛。"
@@ -1167,7 +1167,7 @@
       "width": 2352,
       "height": 1776,
       "sha256": "8eb2923f55025f48385de5dd4afe20de9b9311dbebc26e00b042e84e357d9652",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/byakuya.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/6beb26dc590fc277bd7a.webp",
       "identityEvidence": "research/epub/character-evidence.json#byakuya",
       "displayFile": "prepared/byakuya.png",
       "preparation": {
@@ -1219,7 +1219,7 @@
       "width": 483,
       "height": 1212,
       "sha256": "2c3f93e72e8fbdf40f6e90819710888f10a7b7631fa52e84f36b36d0b10fcf75",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/mikoto.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/816a01dfdf9d3d9ff565.webp",
       "identityEvidence": "research/epub/character-evidence.json#mikoto",
       "colorization": {
         "type": "ai-colorized-derivative",
@@ -1262,7 +1262,7 @@
       "width": 1120,
       "height": 1600,
       "sha256": "285689368c9c5e4599a63a3e548dd6bea507ad1d34315bb4c547bf0e14f34257",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/xiaoli.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/d3f78d29b374fa245fd1.webp",
       "identityEvidence": "research/epub/character-evidence.json#xiaoli",
       "colorization": {
         "type": "ai-colorized-derivative",
@@ -1325,10 +1325,10 @@
       "width": 700,
       "height": 1000,
       "sha256": "a4d646adeb9caa9d328173fe7dc2aa3ccfc59e31338bfb1199d5409c26072355",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/charlotte.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/7988a03f1ccd8a6750ea.webp",
       "imageHostStatus": {
         "status": "verified-matching-local",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/charlotte.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/7988a03f1ccd8a6750ea.webp",
         "verification": "research/github-pages/rinna-charlotte-verification.json",
         "note": "图床返回有效 PNG，字节与 prepared/charlotte.png 完全一致；终端与气泡使用 imageUrl。"
       },
@@ -1393,11 +1393,11 @@
       "width": 620,
       "height": 349,
       "sha256": "411cad202386d5b61d85dd611ec4a5f164f175d54deedffa9bdaaf8c3f88a0d4",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kagami.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/66195fa11289212ee60c.webp",
       "identityEvidence": "research/anime/kagami-evidence.json",
       "imageHostStatus": {
         "status": "verified-matching-local",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kagami.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/66195fa11289212ee60c.webp",
         "verification": "research/anime/kagami-host-verification.json",
         "note": "HTTP200，有效PNG434×580，SHA-256与prepared/kagami.png完全一致；重建后小手机与正文气泡使用imageUrl。"
       },
@@ -1454,7 +1454,7 @@
       "width": 2353,
       "height": 1654,
       "sha256": "e255b1b810a71f23bb4a49aee4b1562342e072687050ae8a96cd2375c138a083",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/amane.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/7f93aea9678541f8c7c8.webp",
       "identityEvidence": "research/20261013-tournament/source-report.md",
       "displayFile": "prepared/amane.png",
       "preparation": {
@@ -1474,7 +1474,7 @@
       },
       "imageHostStatus": {
         "status": "verified-matching-local",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/amane.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/7f93aea9678541f8c7c8.webp",
         "verification": "research/20261013-tournament/host-verification.json",
         "checkedAt": "2026-10-13T03:38:43.802034+00:00",
         "note": "HTTP 200，有效 PNG 1085×1450，SHA-256 与本地 prepared/amane.png 一致。"
@@ -1501,7 +1501,7 @@
       "width": 2352,
       "height": 1776,
       "sha256": "46019e14992d2039433ec7accdd6c974869ef654ce57907c433255e698923698",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/hiraga.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/2887c8b67d34770344ba.webp",
       "identityEvidence": "research/20261013-tournament/source-report.md",
       "displayFile": "prepared/hiraga.png",
       "preparation": {
@@ -1521,7 +1521,7 @@
       },
       "imageHostStatus": {
         "status": "verified-matching-local",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/hiraga.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/2887c8b67d34770344ba.webp",
         "verification": "research/20261013-tournament/host-verification.json",
         "checkedAt": "2026-10-13T03:38:43.802034+00:00",
         "note": "HTTP 200，有效 PNG 1085×1449，SHA-256 与本地 prepared/hiraga.png 一致。"
@@ -1554,7 +1554,7 @@
       "width": 1201,
       "height": 623,
       "sha256": "bfe471ef60904d0e29cba73be715b94d3c11c1f1a43e4e35bcb77384d66eb8d6",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/botan.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/1ff7c84b598a17b93fd4.webp",
       "identityEvidence": "research/20261013-tournament/hagure-evidence.json",
       "displayFile": "prepared/botan.png",
       "preparation": {
@@ -1574,7 +1574,7 @@
       },
       "imageHostStatus": {
         "status": "verified-matching-local",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/botan.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/1ff7c84b598a17b93fd4.webp",
         "verification": "research/20261013-tournament/host-verification.json",
         "checkedAt": "2026-10-13T03:38:43.802034+00:00",
         "note": "HTTP 200，有效 PNG 1085×1450，SHA-256 与本地 prepared/botan.png 一致。"
@@ -1600,7 +1600,7 @@
       "width": 1201,
       "height": 623,
       "sha256": "bfe471ef60904d0e29cba73be715b94d3c11c1f1a43e4e35bcb77384d66eb8d6",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kikyo.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/68d7a8b7e23f4bde6496.webp",
       "identityEvidence": "research/20261013-tournament/hagure-evidence.json",
       "displayFile": "prepared/kikyo.png",
       "preparation": {
@@ -1620,7 +1620,7 @@
       },
       "imageHostStatus": {
         "status": "verified-matching-local",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/kikyo.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/68d7a8b7e23f4bde6496.webp",
         "verification": "research/20261013-tournament/host-verification.json",
         "checkedAt": "2026-10-13T03:38:43.802034+00:00",
         "note": "HTTP 200，有效 PNG 1085×1450，SHA-256 与本地 prepared/kikyo.png 一致。"
@@ -1646,7 +1646,7 @@
       "width": 1400,
       "height": 1930,
       "sha256": "7bd2f8170d67f27fbadeb87005f3a5a42564c11694a57f12050ed9712c43cd59",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/lunaseyes.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/55c38e23137dd353d952.webp",
       "identityEvidence": "research/20261015-vermilion-family/source-report.md",
       "displayFile": "prepared/lunaseyes.png",
       "preparation": {
@@ -1669,7 +1669,7 @@
       "imageHostStatus": {
         "status": "verified",
         "checkedAt": "2026-10-16",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/lunaseyes.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/55c38e23137dd353d952.webp",
         "record": "research/20261015-vermilion-family/pages-verification-20261016.json",
         "note": "GitHub Pages部署完成后HTTPS GET 200；PNG尺寸及SHA-256与本地一致。沿用main根目录发布，原上传位置正确。"
       }
@@ -1691,7 +1691,7 @@
       "width": 1000,
       "height": 1508,
       "sha256": "36c5b02c066e6719a1a8b65123cbd380894d05048d581201ff0e4eee20932b55",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/astraea.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/b2d92b1c8b8a03adf885.webp",
       "identityEvidence": "research/20261015-vermilion-family/source-report.md",
       "displayFile": "prepared/astraea.png",
       "preparation": {
@@ -1714,7 +1714,7 @@
       "imageHostStatus": {
         "status": "verified",
         "checkedAt": "2026-10-16",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/astraea.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/b2d92b1c8b8a03adf885.webp",
         "record": "research/20261015-vermilion-family/pages-verification-20261016.json",
         "note": "GitHub Pages部署完成后HTTPS GET 200；PNG尺寸及SHA-256与本地一致。沿用main根目录发布，原上传位置正确。"
       }
@@ -1734,7 +1734,7 @@
       "width": 1000,
       "height": 1508,
       "sha256": "a2f033db55b904d26c74874f6fcdd6b4465f2ea66b5faf21f7715db7a8f68064",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/sirius.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/d49d8e09e8ea18cdb027.webp",
       "identityEvidence": "research/20261015-vermilion-family/source-report.md",
       "displayFile": "prepared/sirius.png",
       "preparation": {
@@ -1757,7 +1757,7 @@
       "imageHostStatus": {
         "status": "verified",
         "checkedAt": "2026-10-16",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/sirius.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/d49d8e09e8ea18cdb027.webp",
         "record": "research/20261015-vermilion-family/pages-verification-20261016.json",
         "note": "GitHub Pages部署完成后HTTPS GET 200；PNG尺寸及SHA-256与本地一致。沿用main根目录发布，原上传位置正确。"
       }
@@ -1787,7 +1787,7 @@
       "width": 796,
       "height": 1200,
       "sha256": "d53b3ded648508e6245895bb8715a0cbb64db6f265a0107fd0561b8d52e4f01c",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/abraham-carter.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/a7e12d353d82a3c63966.webp",
       "identityEvidence": "research/20261101-carter-erlands/source-report.md",
       "displayFile": "prepared/abraham-carter.png",
       "preparation": {
@@ -1807,7 +1807,7 @@
       },
       "imageHostStatus": {
         "status": "pending-user-git-upload",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/abraham-carter.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/a7e12d353d82a3c63966.webp",
         "preparedAt": "2026-11-01",
         "note": "本地文件与 Pages 路径已准备；由用户自行 Git 上传，未声称远端已部署。"
       }
@@ -1836,7 +1836,7 @@
       "width": 1120,
       "height": 1600,
       "sha256": "0e59d79771636e9c141eb0c9701c14c1f2f6a0aae140677e7063a8444ba183f6",
-      "imageUrl": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/karl-erlands.png",
+      "imageUrl": "https://eriribot.github.io/rakudai-knight/media/303d2c5eb063457dbb20.webp",
       "identityEvidence": "research/20261101-carter-erlands/source-report.md",
       "displayFile": "prepared/karl-erlands.png",
       "preparation": {
@@ -1856,7 +1856,7 @@
       },
       "imageHostStatus": {
         "status": "pending-user-git-upload",
-        "url": "https://eriribot.github.io/rakudai-knight/resource/knightavatars/prepared/karl-erlands.png",
+        "url": "https://eriribot.github.io/rakudai-knight/media/303d2c5eb063457dbb20.webp",
         "preparedAt": "2026-11-01",
         "note": "本地文件与 Pages 路径已准备；由用户自行 Git 上传，未声称远端已部署。"
       }

@@ -33,8 +33,8 @@
   filter: drop-shadow(0 3px 2px #070e1e70) drop-shadow(0 0 5px rgba(var(--actor-color), .13));
   transform: none;
 }
-.combat-stage .actor-ikki .actor-sprite { background-image: url('assets/ikki-unified-profile.png'); }
-.combat-stage .actor-stella .actor-sprite { background-image: url('assets/stella-idle.png'); }
+.combat-stage .actor-ikki .actor-sprite { background-image: url('../media/3f6ddb7c734be0222886.webp'); }
+.combat-stage .actor-stella .actor-sprite { background-image: url('../media/f2d3ce2b40592a9127c9.webp'); }
 .combat-stage .actor-shadow {
   position: absolute;
   left: 14%;

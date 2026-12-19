@@ -9,10 +9,10 @@
   const overlay = byId('shura-intro');
   const visual = byId('shura-visual');
   const skip = byId('shura-skip');
-  const gifPath = 'assets/tenor.gif';
+  const introPath = 'assets/tenor.webp';
   let enabled = true, activated = false, battleActive = true;
   let mode = 'normal', blocked = false, error = null;
-  let intro = null, playRevision = 0, introRevision = 0, gifBlob = null;
+  let intro = null, playRevision = 0, introRevision = 0, introBlob = null;
 
   tracks.normal.loop = true;
   tracks.shura.loop = false;
@@ -91,6 +91,7 @@
   }
 
   function unlock() {
+    if (!activated && location.protocol !== 'file:') preloadIntro();
     activated = true;
     if (battleActive && enabled && (tracks[mode].paused || blocked || error)) playCurrent();
     else publish();
@@ -156,7 +157,7 @@
         report('intro', '發動動畫無法載入，繼續施放一刀修羅。', cause);
         closeIntro(true);
       };
-      image.onerror = () => fail('GIF 載入失敗');
+      image.onerror = () => fail('動畫載入失敗');
       image.onload = () => {
         if (intro !== session) return;
         clearTimeout(session.loadTimer);
@@ -164,12 +165,12 @@
         delete visual.dataset.loading;
         session.durationTimer = setTimeout(() => { if (intro === session) closeIntro(true); }, 2250);
       };
-      session.loadTimer = setTimeout(() => fail('GIF 載入逾時'), 2500);
+      session.loadTimer = setTimeout(() => fail('動畫載入逾時'), 2500);
       visual.append(image);
-      // A new Blob URL starts the animated GIF at its first frame on every use.
+      // A new Blob URL starts the animated WebP at its first frame on every use.
       // file:// and an unfinished preload use a distinct request URL instead.
-      if (gifBlob) session.url = URL.createObjectURL(gifBlob);
-      image.src = session.url || `${gifPath}?activation=${Date.now()}-${++introRevision}`;
+      if (introBlob) session.url = URL.createObjectURL(introBlob);
+      image.src = session.url || `${introPath}?activation=${Date.now()}-${++introRevision}`;
     });
   }
 
@@ -215,16 +216,16 @@
   });
   window.addEventListener('pagehide', finish);
 
-  // Preload only the GIF bytes. Music remains paused until unlock() is called.
-  if (location.protocol !== 'file:') {
+  // Wait for the first player gesture so the intro does not compete with the initial scene.
+  function preloadIntro() {
     const abort = new AbortController();
     const timer = setTimeout(() => abort.abort(), 5000);
-    fetch(gifPath, {signal: abort.signal, cache: 'force-cache'})
+    fetch(introPath, {signal: abort.signal, cache: 'force-cache', priority: 'low'})
       .then(response => {
-        if (!response.ok) throw new Error('GIF preload failed');
+        if (!response.ok) throw new Error('WebP preload failed');
         return response.blob();
       })
-      .then(blob => { gifBlob = blob; })
+      .then(blob => { introBlob = blob; })
       .catch(() => {})
       .finally(() => clearTimeout(timer));
   }

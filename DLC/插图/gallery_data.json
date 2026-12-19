@@ -1,7 +1,7 @@
 [
   {
     "volume": "学战都市Asterisk 01 姬焰邂逅",
-    "size_str": "7.26 MB",
+    "size_str": "7.22 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -169,7 +169,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -177,13 +179,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 39784
+        "size": 39784,
+        "webp": "../../media/667ad8b4e903d3912c05.webp",
+        "webp_bytes": 20208
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 02 银绮觉醒",
-    "size_str": "6.32 MB",
+    "size_str": "6.29 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -343,7 +347,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -351,13 +357,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 24902
+        "size": 24902,
+        "webp": "../../media/3b95221c52bcf890468b.webp",
+        "webp_bytes": 4082
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 03 凤凰乱武",
-    "size_str": "6.21 MB",
+    "size_str": "6.18 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -509,7 +517,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -517,13 +527,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 24793
+        "size": 24793,
+        "webp": "../../media/de91d6d14429ecb50dc2.webp",
+        "webp_bytes": 3970
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 04 追忆斗破",
-    "size_str": "6.92 MB",
+    "size_str": "6.89 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -691,7 +703,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -699,13 +713,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25349
+        "size": 25349,
+        "webp": "../../media/39cefb09d496b46d9096.webp",
+        "webp_bytes": 4154
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 05 霸凰决战",
-    "size_str": "6.27 MB",
+    "size_str": "6.23 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -857,7 +873,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -865,13 +883,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 27593
+        "size": 27593,
+        "webp": "../../media/e7578fbf436d1eb790af.webp",
+        "webp_bytes": 6336
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 06 怀国凯战",
-    "size_str": "4.23 MB",
+    "size_str": "4.19 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -983,7 +1003,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -991,13 +1013,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25732
+        "size": 25732,
+        "webp": "../../media/2425b934bf5801b1be62.webp",
+        "webp_bytes": 4946
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 07 祭华缭乱",
-    "size_str": "6.96 MB",
+    "size_str": "6.93 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -1173,7 +1197,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -1181,13 +1207,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25732
+        "size": 25732,
+        "webp": "../../media/2425b934bf5801b1be62.webp",
+        "webp_bytes": 4946
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 08 偶像峻烈",
-    "size_str": "6.64 MB",
+    "size_str": "6.60 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -1355,7 +1383,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -1363,13 +1393,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25940
+        "size": 25940,
+        "webp": "../../media/0b2ec09a813c38112fb5.webp",
+        "webp_bytes": 5112
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 09 悠日战啾",
-    "size_str": "8.08 MB",
+    "size_str": "8.05 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -1553,7 +1585,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -1561,13 +1595,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 26332
+        "size": 26332,
+        "webp": "../../media/aa988b0f47b207a85b2b.webp",
+        "webp_bytes": 5218
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 10 龙激圣霸",
-    "size_str": "6.78 MB",
+    "size_str": "6.75 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -1735,7 +1771,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -1743,13 +1781,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 26263
+        "size": 26263,
+        "webp": "../../media/02609fd1ff0650ecf209.webp",
+        "webp_bytes": 5240
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 11 刃心切磋",
-    "size_str": "6.43 MB",
+    "size_str": "6.29 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -1861,7 +1901,9 @@
         "category": "彩插",
         "width": 1580,
         "height": 1200,
-        "size": 295505
+        "size": 295505,
+        "webp": "../../media/0eb12b60b25088135250.webp",
+        "webp_bytes": 272996
       },
       {
         "filename": "co6.jpg",
@@ -1869,7 +1911,9 @@
         "category": "彩插",
         "width": 1580,
         "height": 1200,
-        "size": 299598
+        "size": 299598,
+        "webp": "../../media/81cbd905ec522be05ee3.webp",
+        "webp_bytes": 261140
       },
       {
         "filename": "co7.jpg",
@@ -1877,7 +1921,9 @@
         "category": "彩插",
         "width": 1580,
         "height": 1200,
-        "size": 265199
+        "size": 265199,
+        "webp": "../../media/168d091516c7f797eccb.webp",
+        "webp_bytes": 210602
       },
       {
         "filename": "co8.jpg",
@@ -1909,7 +1955,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -1917,13 +1965,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25681
+        "size": 25681,
+        "webp": "../../media/499152431e9a85db6800.webp",
+        "webp_bytes": 4978
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 12 刹鬼再应",
-    "size_str": "7.78 MB",
+    "size_str": "7.75 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -2115,7 +2165,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -2123,13 +2175,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25692
+        "size": 25692,
+        "webp": "../../media/865bfc59d9f1cee21e35.webp",
+        "webp_bytes": 5028
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 13 群雄云霞",
-    "size_str": "5.31 MB",
+    "size_str": "5.28 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -2257,7 +2311,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -2265,13 +2321,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25803
+        "size": 25803,
+        "webp": "../../media/a8a5b979463c74143c15.webp",
+        "webp_bytes": 4982
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 15 剑云炎华",
-    "size_str": "6.70 MB",
+    "size_str": "6.66 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -2407,7 +2465,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -2415,13 +2475,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25728
+        "size": 25728,
+        "webp": "../../media/4b912cd55d4a5037b8b1.webp",
+        "webp_bytes": 4892
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 16 金枝争滥",
-    "size_str": "2.63 MB",
+    "size_str": "2.60 MB",
     "images": [
       {
         "filename": "bc.jpg",
@@ -2469,7 +2531,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20217
+        "size": 20217,
+        "webp": "../../media/c992f21218a6f570453a.webp",
+        "webp_bytes": 3524
       },
       {
         "filename": "t1.png",
@@ -2477,13 +2541,15 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 25730
+        "size": 25730,
+        "webp": "../../media/7216400c81163a5d59ea.webp",
+        "webp_bytes": 4452
       }
     ]
   },
   {
     "volume": "学战都市Asterisk 17 六花团圆",
-    "size_str": "7.54 MB",
+    "size_str": "7.50 MB",
     "images": [
       {
         "filename": "001.jpg",
@@ -2635,7 +2701,9 @@
         "category": "图标装饰",
         "width": 20,
         "height": 20,
-        "size": 20200
+        "size": 20200,
+        "webp": "../../media/14847c29710bb92cf214.webp",
+        "webp_bytes": 3528
       },
       {
         "filename": "t1.png",
@@ -2643,7 +2711,9 @@
         "category": "图标装饰",
         "width": 533,
         "height": 176,
-        "size": 32504
+        "size": 32504,
+        "webp": "../../media/abfc164199e3f340d9fb.webp",
+        "webp_bytes": 11184
       }
     ]
   }

@@ -4,8 +4,8 @@
   // Both layers use one immutable 1024 × 1536 coordinate system at every viewport.
   const rig = Object.freeze({
     canvas: Object.freeze({ width: 1024, height: 1536 }),
-    body: 'assets/stella.png',
-    expression: 'assets/stella-expression.png',
+    body: '../../media/226e15c43c3ab59f99ed.webp',
+    expression: '../../media/25bce60c9484346aedfe.webp',
     regions: Object.freeze({
       eyes: Object.freeze({ x: 435, y: 205, width: 153, height: 60 }),
       mouth: Object.freeze({ x: 496, y: 277, width: 50, height: 31 })

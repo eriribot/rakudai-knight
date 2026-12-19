@@ -3,7 +3,7 @@
 export const STELLA_ART = Object.freeze({
   baseHeight: 1160,
   ready: {
-    src: "assets/stella-front-ready-v5.png",
+    src: "../media/514471419b8e192a35fd.webp",
     size: [1254, 1254],
     anchor: [694, 1240],
     flame: [
@@ -12,7 +12,7 @@ export const STELLA_ART = Object.freeze({
     ],
   },
   cut: {
-    src: "assets/stella-front-cut-v5.png",
+    src: "../media/85252ab36799c03fb84e.webp",
     size: [1254, 1254],
     anchor: [727, 1231],
     flame: [

@@ -180,7 +180,7 @@
 :is(.combat-stage .actor-ikki, .ikki-frame-thumbnail)[data-pose] .actor-sprite::after {
   content: '';
   position: absolute;
-  background-image: url('assets/ikki-anime-two-pose-v3.png');
+  background-image: url('../media/b9aec60927a6c39a9e0d.webp');
   background-size: calc(var(--ikki-unit) * var(--motion-source-width)) calc(var(--ikki-unit) * var(--motion-source-height));
   background-repeat: no-repeat;
   pointer-events: none;

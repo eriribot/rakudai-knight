@@ -353,7 +353,7 @@
   width: calc(var(--stella-unit) * var(--stella-frame-w));
   height: calc(var(--stella-unit) * var(--stella-frame-h));
   margin: 0;
-  background-image: url('assets/stella-anime-motion-v2.png');
+  background-image: url('../media/fcf6f08cb95430451692.webp');
   background-size: calc(var(--stella-unit) * var(--motion-source-width)) calc(var(--stella-unit) * var(--motion-source-height));
   background-position: calc(var(--stella-unit) * var(--stella-src-x) * -1) calc(var(--stella-unit) * var(--stella-src-y) * -1);
   background-repeat: no-repeat;

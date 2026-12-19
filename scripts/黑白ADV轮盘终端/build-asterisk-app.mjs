@@ -29,7 +29,9 @@ export function buildAsteriskApp() {
   };
   for (const [key, file] of Object.entries(assets)) {
     const bytes = fs.readFileSync(new URL('../../第一卷-世界书整理/开局网页正则替换/assets/asterisk/' + file, import.meta.url));
-    const data = 'data:image/' + (file.endsWith('.jpg') ? 'jpeg' : 'png') + ';base64,' + bytes.toString('base64');
+    const webp = bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP';
+    const mime = webp ? 'webp' : file.endsWith('.jpg') ? 'jpeg' : 'png';
+    const data = 'data:image/' + mime + ';base64,' + bytes.toString('base64');
     script = script.replaceAll('__AW_ASSET_' + key + '__', data);
   }
   const css = read('terminal-asterisk.css') + '\n' + read('terminal-cross-theme.css');
