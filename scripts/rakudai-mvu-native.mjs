@@ -3,6 +3,74 @@ import { normalizeRakudaiMvuCommands } from './rakudai-mvu-patch.mjs';
 import { resolveStoryChapter, nextStoryChapterForState } from './rakudai-story-catalog.mjs';
 export { isRakudaiMvuState };
 
+// 只处理本次提交的近况，顺序由互动先后决定，不能按自由文本时间排序。
+export function normalizeRecentPositions(rows, playerName) {
+  if (!Array.isArray(rows)) return [];
+  const key = name => typeof name === 'string' ? name.normalize('NFKC').replace(/[\s·・•‧∙⋅]/gu, '') : '';
+  const seen = new Set(['', '玩家', '{{user}}', key(playerName)]);
+  const result = [];
+  for (const row of rows) {
+    if (!row || typeof row !== 'object' || Array.isArray(row) || Object.keys(row).length !== 3 ||
+        !Object.hasOwn(row, '姓名') || !Object.hasOwn(row, '地点') || !Object.hasOwn(row, '时间')) continue;
+    const { 姓名, 地点, 时间 } = row;
+    if (typeof 姓名 !== 'string' || typeof 地点 !== 'string' || typeof 时间 !== 'string') continue;
+    const name = 姓名.trim(), place = 地点.trim(), time = 时间.trim();
+    if (!name || name.length > 48 || !place || place.length > 128 || !time || time.length > 64) continue;
+    const id = key(name);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    result.push(name === 姓名 && place === 地点 && time === 时间 ? row : { 姓名: name, 地点: place, 时间: time });
+    if (result.length === 4) break;
+  }
+  return result.length === rows.length && result.every((row, i) => row === rows[i]) ? rows : result;
+}
+
+// Compare only the active swipes immediately before this reply. Reordering a
+// list or copying it through an uneventful turn does not renew a sighting.
+export function recentPositionHistory(chat, end, world) {
+  const previous = [];
+  if (!Array.isArray(chat) || !Number.isInteger(end) || end > chat.length) return previous;
+  for (let i = end - 1; i >= Math.max(0, end - 12) && previous.length < 3; i--) {
+    const msg = chat[i];
+    if (!msg || msg.is_user || msg.is_system) continue;
+    const slot = msg.swipe_id ?? 0;
+    const data = msg.variables?.[slot] ?? msg.swipes_data?.[slot] ?? (slot === 0 ? msg.variables : null);
+    const saved = data?.stat_data;
+    if (!saved?.场景) continue;
+    if (resolveMvuWorld(saved) !== world) break;
+    previous.push(saved.场景);
+  }
+  return previous;
+}
+
+export function positionContinuity(item, history, identity = v => v, normalize = v => v) {
+  const who = identity(item.姓名), where = normalize(item.地点);
+  let turns = 0, together = true;
+  for (const prior of history) {
+    if (!Array.isArray(prior.近期位置) || !prior.近期位置.slice(0, 4).some(row =>
+      identity(row?.姓名) === who && row?.时间 === item.时间 && normalize(row?.地点) === where)) break;
+    turns++;
+    if (normalize(prior.地点) !== where) together = false;
+  }
+  return { expired: turns >= 3, together };
+}
+
+function settleRecentPositions(variables, history) {
+  const state = variables.stat_data, scene = state.场景;
+  if (!Object.hasOwn(scene, '近期位置')) return;
+  const player = state.系统.主角模式 === '黑铁一辉' ? '黑铁一辉' : state.玩家.姓名;
+  let rows = normalizeRecentPositions(scene.近期位置, player);
+  if (history?.length === 3 && rows.some(item => positionContinuity(item, history).expired)) {
+    rows = rows.filter(item => !positionContinuity(item, history).expired);
+  }
+  if (rows === scene.近期位置) return;
+  scene.近期位置 = rows;
+  // 不让被剔除的人物或异常属性留在 MVU 本次变更的展示副本中。
+  for (const mirror of [variables.display_data?.场景, variables.delta_data?.场景]) {
+    if (mirror && Object.hasOwn(mirror, '近期位置')) mirror.近期位置 = JSON.stringify(rows);
+  }
+}
+
 // 和 MVU ENDED 一起保存最终卷章；显示记录也反映顺推后的值。
 export function syncNativeStoryDisplay(variables, previous) {
   (variables.display_data ??= {}).场景 ??= {};
@@ -146,10 +214,14 @@ export async function installRakudaiNativeMvu(W, options = {}) {
       if (!owned() || !accepted(variables?.stat_data)) return;
       prepareRakudaiNativeMvu(variables, scopes);
     });
+    const positionSources = new WeakMap();
     if (mvu.events.COMMAND_PARSED) commandListener = helper('eventOn')(mvu.events.COMMAND_PARSED, (variables, commands, content) => {
       if (!owned() || !accepted(variables?.stat_data) || !isSharedMvuState(variables?.stat_data)) return;
       const world = resolveMvuWorld(variables.stat_data);
       const chat = H.SillyTavern.getContext().chat || [], replies = chat.flatMap((message, index) => !message.is_user && message.mes === content ? [index] : []);
+      if (replies.length === 1 && variables.stat_data.场景.近期位置?.length) {
+        positionSources.set(variables, recentPositionHistory(chat, replies[0], world));
+      } else positionSources.delete(variables);
       const resting = /^(?:宿舍)?休息[。！!\s]*$/.test(chat.slice(0, replies.length === 1 ? replies[0] : chat.length).findLast(message => message.is_user)?.mes?.trim() || ''), inDorm = variables.stat_data.场景?.宿舍 === true;
       const normalized = normalizeRakudaiMvuCommands(commands.filter(command => {
         if (world === 'rakudai' && resting && !inDorm) return false;
@@ -181,6 +253,8 @@ export async function installRakudaiNativeMvu(W, options = {}) {
         variables.delta_data = {};
         marker.lastRejected = '本轮补丁破坏必要档案字段，已保留更新前的状态。';
       } else {
+        settleRecentPositions(variables, positionSources.get(variables));
+        positionSources.delete(variables);
         // 可选旧约束有自己的完成结算；原生模式独立补齐只写“已结束”的交接。
         if (rakudaiMvuRuntime(scopes).mode === 'native') completeNativeStory(variables, previous);
         if (variables.display_data?.系统 && typeof variables.display_data.系统 === 'object') delete variables.display_data.系统.作品;

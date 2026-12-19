@@ -262,6 +262,28 @@ function createStateSchema(z, version, { normalizeRelationships = true } = {}) {
     时间: text, 地点: text, 参与者: z.array(text.min(1)),
     状态: z.enum(['待定', '已安排', '进行中', '已完成', '已取消']), 说明: text,
   }).strict();
+  // 独立字段约束不加载 N04。两条路径共用 check-recent-positions.mjs 里的契约用例。
+  const position = z.object({
+    姓名: text.trim().min(1).max(48), 地点: text.trim().min(1).max(128), 时间: text.trim().min(1).max(64),
+  }).strict();
+  const positions = z.array(position).max(4).optional();
+  function cleanRecentPositions(rows, player) {
+    const key = name => typeof name === 'string' ? name.normalize('NFKC').replace(/[\s·・•‧∙⋅]/gu, '') : '';
+    const seen = new Set(['', '玩家', '{{user}}', key(player)]);
+    const result = [];
+    for (const row of Array.isArray(rows) ? rows : []) {
+      if (!row || typeof row !== 'object' || Object.keys(row).length !== 3 ||
+          !Object.hasOwn(row, '姓名') || !Object.hasOwn(row, '地点') || !Object.hasOwn(row, '时间')) continue;
+      const checked = position.safeParse(row);
+      if (!checked.success) continue;
+      const id = key(checked.data.姓名);
+      if (seen.has(id)) continue;
+      seen.add(id);
+      result.push(checked.data);
+      if (result.length === 4) break;
+    }
+    return result;
+  }
   // 代码专属的当前回复收据：可选以兼容旧档，不要求模型提交，也不发给模型。
   // 旧值保留纠错前的真实数字，允许记录曾经越界的坏账；修正后的新值仍须合法。
   const scoreReceipt = z.object({ 旧值: z.number().nullable(), 新值: z.number().min(0).max(1000).nullable() }).strict();
@@ -304,6 +326,7 @@ function createStateSchema(z, version, { normalizeRelationships = true } = {}) {
       ...(version === 4 ? { 路线: z.enum(['A', 'B']).optional(), 宿舍: z.boolean().optional() } : {}),
       已发生事件: record(z.object({ ...(version === 4 ? { 卷号: volumeNumber } : {}), 章段: version === 3 ? z.enum(CHAPTERS.slice(1)) : text.min(1), 结果: text.min(1), 参与者: z.array(text.min(1)), 知情者: z.array(text.min(1)) }).strict()),
       // 可选字段兼容现有 v4 存档；未来约定不占用已发生事件。
+      ...(version === 4 ? { 近期位置: positions } : {}),
       ...(version === 4 ? { 日程: record(schedule).optional(), 选拔赛: createTournamentSchema(z).optional(), 七星剑斗祭: createNationalTournamentSchema(z).optional() } : {}),
     }).strict(),
     玩家: z.object({
@@ -348,7 +371,7 @@ function createStateSchema(z, version, { normalizeRelationships = true } = {}) {
   };
   const asterisk = z.object({
     ...shared, 系统: shared.系统.extend({ 作品: z.literal('asterisk'), 主角模式: z.enum(['未选择', '自定义角色']) }),
-    场景: z.object(sharedScene).strict(),
+    场景: z.object({ ...sharedScene, 近期位置: positions }).strict(),
     玩家: z.object({ ...commonPlayer, 学战: asteriskProfile,
       // 能力来自本局事实，主线不会自动授予能力、评级或觉醒。
       伐刀能力: bladeAbility.optional(), 固有灵装: text.optional(), 登记等级: z.enum(GRADES).nullable().optional(),
@@ -385,6 +408,11 @@ function createStateSchema(z, version, { normalizeRelationships = true } = {}) {
         if (['__proto__', 'prototype', 'constructor'].includes(name)) ctx.addIssue({ code: 'custom', path: [...path, name], message: '不接受保留键，未丢弃原始数据' });
         else inspect(node[name], [...path, name]);
       }
+    }
+    // 近况是可丢弃的地图提示。先逐条剔除非法项，其他数据仍受原有严格校验。
+    if (version === 4 && value?.场景 && typeof value.场景 === 'object' && !Array.isArray(value.场景) && Object.hasOwn(value.场景, '近期位置')) {
+      const player = value.系统?.主角模式 === '黑铁一辉' ? '黑铁一辉' : value.玩家?.姓名;
+      value = { ...value, 场景: { ...value.场景, 近期位置: cleanRecentPositions(value.场景.近期位置, player) } };
     }
     inspect(value);
     // 只接收目录声明的精确别名，并在校验结果中归一成稳定章节键。

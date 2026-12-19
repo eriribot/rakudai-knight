@@ -17,7 +17,7 @@
   const embedded = window.parent !== window;
   document.body.classList.toggle('embedded', embedded);
   const asset = path => window.__RK_ATLAS_FILES__?.[path] || path;
-  let sceneWorld = null, scenePlace = null, members = [];
+  let sceneWorld = null, scenePlace = null, members = [], lastSeen = [];
   let firstScene = true, browsing = false, pendingTravel = null;
   let key, selected = null, aerial = false, period = 'day', hostPeriod = null;
   let visible = [], pins = [], toastTimer;
@@ -166,6 +166,14 @@
     visible = results.filter(p => gazetteer.get(p.id).key === key);
     renderPins();
   }
+  // A campus has one pin even when the last known rooms are different.
+  const anchorId = place => place?.parentId || place?.id;
+  function sightingsAt(place) {
+    if (!place) return [];
+    return lastSeen.filter(person => person.placeId === place.id ||
+      ((!place.parentId || place === scenePlace?.place) &&
+        anchorId(gazetteer.get(person.placeId).place) === anchorId(place)));
+  }
   function renderPins() {
     const layer = $('markers');
     layer.replaceChildren();
@@ -219,6 +227,17 @@
         } else badge.textContent = '现';
         badge.setAttribute('aria-hidden', 'true');
         pin.append(badge);
+      } else if (!place.parentId && place.id !== anchorId(scenePlace?.place)) {
+        const people = sightingsAt(place);
+        if (people.length) {
+          pin.classList.add('has-sighting');
+          pin.title = '上次确认 · ' + people.map(person => person.name).join('、');
+          pin.setAttribute('aria-label', place.name + ' · ' + pin.title);
+          const badge = node('span','last-seen-marker');
+          badge.setAttribute('aria-hidden','true');
+          badge.append(avatar(people[0]));
+          label.prepend(badge);
+        }
       }
       layer.append(pin);
       pins.push({place, pin, label});
@@ -227,22 +246,54 @@
   }
   function arrangeLabels(scale) {
     if (!scale || aerial) return;
+    for (const {label} of pins) label.classList.remove('compact-marker');
     const entries = pins.map(item => ({...item, x:item.place.x * scale, y:item.place.y * scale,
       radius:item.place.pin ? item.pin.offsetWidth / 2 : 8,
       width:item.label.offsetWidth, height:item.label.offsetHeight}));
     const boxes = entries.map(({x,y,radius}) => ({l:x-radius,r:x+radius,t:y-radius,b:y+radius}));
+    const here = entries.find(entry => entry.place === scenePlace?.place);
+    if (here) {
+      const badge = here.pin.querySelector('.here-marker');
+      const l = here.x + badge.offsetLeft - here.pin.offsetWidth / 2;
+      const t = here.y + badge.offsetTop - here.pin.offsetHeight / 2;
+      boxes.push({l,t,r:l+badge.offsetWidth,b:t+badge.offsetHeight});
+    }
     const intersects = (a,b) => a.l < b.r + 2 && b.l < a.r + 2 && a.t < b.b + 2 && b.t < a.b + 2;
-    function priority({place}) {return place === selected ? 4 : place === scenePlace?.place ? 3 : place.pin || place.isMainAnchor ? 2 : 1}
+    function priority({place,pin}) {
+      if (place === selected) return 5;
+      if (place === scenePlace?.place) return 4;
+      if (pin.classList.contains('has-sighting')) return 3;
+      return place.pin || place.isMainAnchor ? 2 : 1;
+    }
+    const left = (camera.width * scale - camera.view.clientWidth) / 2 + 2;
+    const right = camera.width * scale - left;
+    const top = (camera.height * scale - camera.view.clientHeight) / 2 + 2;
+    const bottom = camera.height * scale - top;
     for (const {pin, label, x, y, radius, width, height} of entries.sort((a,b) => priority(b) - priority(a))) {
-      const v = radius + height / 2 + 3, h = radius + width / 2 + 3;
-      const offsets = [[0,v],[0,-v],[h,0],[-h,0],[width/3,v],[-width/3,v]];
-      const boxAt = ([dx,dy]) => ({l:x+dx-width/2,r:x+dx+width/2,t:y+dy-height/2,b:y+dy+height/2});
-      const where = offsets.find(offset => !boxes.some(box => intersects(boxAt(offset), box)));
-      const [dx,dy] = where || offsets[0];
+      function fit(w,h) {
+        const v = radius + h / 2 + 3, u = radius + w / 2 + 3;
+        const offsets = [[0,v],[0,-v],[u,0],[-u,0],[w/3,v],[-w/3,v],[w/3,-v],[-w/3,-v]];
+        for (let [dx,dy] of offsets) {
+          if (camera.zoom === 1) {
+            dx = Math.max(left+w/2-x, Math.min(right-w/2-x,dx));
+            if (y+dy-h/2 < top || y+dy+h/2 > bottom) continue;
+          }
+          const box = {l:x+dx-w/2,r:x+dx+w/2,t:y+dy-h/2,b:y+dy+h/2};
+          if (!boxes.some(other => intersects(box, other))) {
+            boxes.push(box);
+            return [dx,dy];
+          }
+        }
+      }
+      let where = fit(width,height);
+      if (!where && pin.classList.contains('has-sighting')) {
+        where = fit(24,24);
+        label.classList.toggle('compact-marker', !!where);
+      }
+      const [dx,dy] = where || [0,radius + height / 2 + 3];
       label.style.setProperty('--dx', dx + 'px');
       label.style.setProperty('--dy', dy + 'px');
       pin.classList.toggle('crowded', !where);
-      if (where) boxes.push(boxAt(where));
     }
   }
 
@@ -401,13 +452,19 @@
     const values = [hostStatus.region || sheets[key].title, hostStatus.weather, hostStatus.date, hostStatus.time];
     $('scene-status').textContent = values.filter(v => typeof v === 'string' && v.trim()).join('　·　');
   }
-  function roster(items) {
+  function roster(items, sightings = false) {
     const unique = new Map();
     for (const person of Array.isArray(items) ? items : []) {
       const name = typeof person?.name === 'string' ? person.name.trim() : '';
       if (!name || unique.has(name)) continue;
       const src = typeof person.avatar === 'string' && /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/i.test(person.avatar) ? person.avatar : '';
-      unique.set(name, {name, src});
+      if (sightings) {
+        const place = gazetteer.get(person.placeId)?.place;
+        if (!place || place.unlocated || place.targetMap) continue;
+        const region = typeof person.region === 'string' ? person.region.trim() : '';
+        unique.set(name, {name, src, placeId:place.id, region:region || place.name});
+        if (unique.size === 4) break;
+      } else unique.set(name, {name, src});
     }
     return Array.from(unique.values());
   }
@@ -426,10 +483,11 @@
   function renderPresence(section, place) {
     if (!section) return;
     section.replaceChildren();
-    if (place && place !== scenePlace?.place) { section.hidden = true; return }
-    section.hidden = false;
-    if (place) section.append(node('p','presence-title','剧情当前位置 · ' + (hostStatus.region || place.name)));
-    if (members.length) {
+    const here = !place || place === scenePlace?.place;
+    const seen = sightingsAt(place);
+    section.hidden = !here && !seen.length;
+    if (here && place) section.append(node('p','presence-title','剧情当前位置 · ' + (hostStatus.region || place.name)));
+    if (here && members.length) {
       const list = node('ul','roster');
       list.setAttribute('aria-label','在场人物');
       for (const person of members) {
@@ -438,6 +496,16 @@
         list.append(item);
       }
       section.append(list);
+    }
+    if (seen.length) {
+      const list = node('ul','last-seen');
+      list.setAttribute('aria-label','上次确认');
+      for (const person of seen) {
+        const item = node('li');
+        item.append(avatar(person), node('span','',person.name), node('small','',person.region));
+        list.append(item);
+      }
+      section.append(node('p','last-seen-title','上次确认'),list);
     }
   }
   function renderSceneInfo() {
@@ -492,6 +560,11 @@
     const nextMembers = Object.hasOwn(state,'participants') ? roster(state.participants) : changedScene ? [] : members;
     const changedMembers = nextMembers.length !== members.length || nextMembers.some((p,i) => p.name !== members[i].name || p.src !== members[i].src);
     members = nextMembers;
+    const nextSeen = Object.hasOwn(state,'lastSeen') ? roster(state.lastSeen,true).filter(p => !members.some(m => m.name === p.name)) :
+      changedScene || Object.hasOwn(state,'participants') ? [] : lastSeen;
+    const changedSeen = nextSeen.length !== lastSeen.length || nextSeen.some((p,i) =>
+      p.placeId !== lastSeen[i].placeId || p.region !== lastSeen[i].region || p.name !== lastSeen[i].name || p.src !== lastSeen[i].src);
+    lastSeen = nextSeen;
     const time = state.stat_data?.场景?.时间 ?? state.当前时间 ?? status.time ?? status.period;
     const next = parsePeriod(time);
     const oldPeriod = period;
@@ -514,7 +587,7 @@
       renderDetail();
       $('detail').scrollTop = scroll;
     }
-    if (changedScene || changedMembers) {
+    if (changedScene || changedMembers || changedSeen) {
       renderPins();
       if (selected) renderPresence($('detail').querySelector('.scene-presence'), selected);
       if ($('scene-info').open) renderSceneInfo();

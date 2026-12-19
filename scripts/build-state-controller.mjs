@@ -12,6 +12,7 @@ const bundle = '// GENERATED: node scripts/build-state-controller.mjs --write\n(
   stripModuleSyntax(read('./rakudai-state-core.mjs')) + '\n' +
   read('./黑白ADV轮盘终端/player-display-store.js') + '\n' +
   'window.RakudaiMvuNative = { version: "N04", runtime: rakudaiMvuRuntime, prepare: prepareRakudaiNativeMvu, install: installRakudaiNativeMvu };\n' +
+  'Object.assign(window.RakudaiMvuNative, { recentPositionHistory, positionContinuity });\n' +
   read('./rakudai-state-browser.js') + '\n})();\n';
 new vm.Script(bundle);
 const file = new URL('./rakudai-state-controller.js', import.meta.url);

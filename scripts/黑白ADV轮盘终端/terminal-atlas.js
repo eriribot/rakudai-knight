@@ -1,8 +1,53 @@
+// Only read a few active MVU slots when the map is open. A copied row is not
+// another sighting. Moving the player to a known pin does not move an NPC.
+function recentAtlasPositions(current, chat, world, identity, normalize) {
+  const state = current?.state, scene = state?.场景;
+  const list = scene?.近期位置;
+  if (current?.pending || !world || !Array.isArray(list) || !list.length || typeof scene.时间 !== 'string' ||
+      !scene.时间.trim() || !normalize(scene.地点)) return [];
+  const now = String(scene.时间).normalize('NFKC');
+  const day = value => {
+    const m = value.match(/(\d{4})\s*[-年/.]\s*(\d{1,2})\s*[-月/.]\s*(\d{1,2})/u);
+    return m && [+m[1], +m[2], +m[3]].join('-');
+  };
+  const minute = value => {
+    const m = value.match(/(?:^|\D)([01]?\d|2[0-3]):([0-5]\d)(?!\d)/);
+    return m && (+m[1] * 60 + +m[2]);
+  };
+  const today = day(now), clock = minute(now);
+  const {recentPositionHistory, positionContinuity} = window.RakudaiMvuNative;
+  const previous = recentPositionHistory(chat, current.source?.messageId, world);
+  const excluded = new Set([identity(state.玩家?.姓名), '玩家', '{{user}}']);
+  if (Array.isArray(state.系统?.已删除人物)) {
+    for (const name of state.系统.已删除人物) excluded.add(identity(name));
+  }
+  const valid = [];
+  for (const item of list.slice(0, 4)) {
+    if (![item?.姓名, item?.地点, item?.时间].every(v => typeof v === 'string' && v.trim() && !/^(?:未知|不明|待定|待确认)$/.test(v.trim()))) continue;
+    const name = item.姓名.trim(), region = item.地点.trim(), key = identity(name);
+    if (!key || excluded.has(key) || state.人际?.[name]?.名册隐藏 === true) continue;
+    excluded.add(key);
+    const time = item.时间.normalize('NFKC'), stamp = minute(time);
+    if (time !== now && (!today || day(time) !== today || stamp === null || clock === null || stamp > clock)) continue;
+    const {expired, together} = positionContinuity(item, previous, identity, normalize);
+    if (!expired) valid.push({name, region, here:together && normalize(region) === normalize(scene.地点)});
+  }
+  return valid;
+}
+
 /* The map is a single modal on the host document, shared by both phone skins. */
 function installTerminalAtlas(data) {
   let session = null;
   const trigger = SS.host.querySelector('[data-a="atlas"]');
   const places = Object.entries(data.places);
+  const nameKey = name => typeof name === 'string' ? name.normalize('NFKC').replace(/[\s·・•‧∙⋅]/gu, '') : '';
+  const portraits = new Map();
+  for (const [world, catalog] of Object.entries(data.portraits)) {
+    for (const [name, id] of Object.entries(catalog.names)) {
+      portraits.set(nameKey(name), {key:world + ':' + id, avatar:catalog.pictures[id]});
+    }
+  }
+  const identity = name => portraits.get(nameKey(name))?.key ?? nameKey(name);
   const aliases = {
     hagun_main:['破军学园','破军学园本部'], hagun_dorm_1:['第一宿舍','405室'],
     hagun_gate:['破军学园正门','破军校门'], wangan_dome:['湾岸巨蛋','七星剑武祭会场'],
@@ -46,26 +91,24 @@ function installTerminalAtlas(data) {
     const locationId = findPlace(world, region);
     const sheet = data.places[locationId]?.sheet ||
       (world === 'asterisk' ? 'asterisk' : /大阪|七星剑武祭/.test(region) ? 'osaka' : 'tokyo');
-    const names = new Set();
-    const player = state?.玩家?.姓名;
-    if (world && region && !current.pending) {
-      if (typeof player === 'string' && player.trim()) names.add(player.trim());
-      // Only ongoing entries at this precise scene establish additional participants.
-      for (const item of Object.values(scene.日程 || {})) {
-        if (item?.状态 !== '进行中' || normalize(item.地点) !== normalize(region)) continue;
-        if (Array.isArray(item.参与者)) {
-          for (const name of item.参与者) if (typeof name === 'string' && name.trim()) names.add(name.trim());
+    const names = [], lastSeen = [];
+    const player = state?.玩家?.姓名?.trim?.();
+    if (world && region && !current?.pending) {
+      if (typeof player === 'string' && player.trim()) names.push(player.trim());
+      for (const item of recentAtlasPositions(current, correctionContext()?.chat, world, identity, normalize)) {
+        if (item.here) names.push(item.name);
+        else {
+          const placeId = findPlace(world, item.region);
+          if (placeId) lastSeen.push({name:item.name, region:item.region, placeId});
         }
       }
     }
     const currentStatus = {region, time:typeof scene.时间 === 'string' ? scene.时间 : ''};
-    return {world:sheet, locationId, currentStatus, names:[...names], player, business:world};
+    return {world:sheet, locationId, currentStatus, names, lastSeen, player};
   }
-  function withPortraits({world, locationId, currentStatus, names, player, business}) {
-    const catalog = data.portraits[business];
+  function withPortraits({world, locationId, currentStatus, names, player, lastSeen}) {
     const participants = names.map(name => {
-      const id = catalog?.names[name];
-      let avatar = catalog?.pictures[id];
+      let avatar = portraits.get(nameKey(name))?.avatar;
       if (name === player) {
         try {
           const src = playerPortrait.resolve('玩家')?.src;
@@ -74,7 +117,8 @@ function installTerminalAtlas(data) {
       }
       return {name, avatar};
     });
-    return {world, locationId, currentStatus, participants};
+    return {world, locationId, currentStatus, participants,
+      lastSeen:lastSeen.map(item => ({...item, avatar:portraits.get(nameKey(item.name))?.avatar}))};
   }
   function post(type, payload) {
     session?.reply?.postMessage({type, payload});
