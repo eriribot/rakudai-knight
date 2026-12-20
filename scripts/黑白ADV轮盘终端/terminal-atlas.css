@@ -12,6 +12,15 @@
   font:600 12px/1 "Microsoft YaHei UI",sans-serif; white-space:nowrap;
 }
 #rk-shell .bar .crest-label {min-width:0;overflow:hidden}
+#rk-shell.drawer > :is(.bar,.terminal-appearance,#rk-story-panel) {
+  width:100%; min-width:0; max-width:100%; align-self:stretch;
+}
+@media (max-width:360px) {
+  #rk-shell.drawer .bar {gap:4px}
+  #rk-shell.drawer .bar .crest-label {font-size:12px;letter-spacing:0;gap:4px}
+  #rk-shell.drawer .bar .bar-handle {display:none}
+  #rk-shell.drawer .bar [data-a="atlas"] {margin-left:auto}
+}
 #rk-terminal-atlas {
   position:fixed; inset:auto; box-sizing:border-box; margin:0; padding:0; border:0;
   max-width:none; max-height:none; min-width:0; min-height:0; overflow:hidden;

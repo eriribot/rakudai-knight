@@ -43,22 +43,24 @@ check('删除后续楼层后读取被恢复楼层的当前回复槽', () => {
   f.context.chat.splice(1);
   const snapshot = f.read();
   assert.equal(snapshot.state.玩家.姓名, '旧楼当前页');
-  assert.deepEqual(plain(snapshot.source), { messageId: 0, swipeId: 1, swipeCount: 2, chatId: 'chat-a' });
+  assert.deepEqual(plain(snapshot.source), { messageId: 0, swipeId: 1, swipeCount: 2, chatId: 'chat-a', characterId: null, groupId: null });
 });
 
-check('当前页为空不借同楼其他页或旧楼，并保留空槽来源', () => {
+check('当前页为空时仅暂显旧楼并标为等待，不将显示来源当作可写目标', () => {
   const f = fixture();
+  f.context.characterId = 7;
   f.context.chat.push(assistant([saved('未选中的秘密'), {}], 1));
-  assert.throws(f.read, error => {
-    assert.match(error.message, /尚无 MVU/);
-    assert.deepEqual(plain(error.source), { messageId: 1, swipeId: 1, swipeCount: 2, chatId: 'chat-a' });
-    return true;
-  });
+  const snapshot = f.read();
+  assert.equal(snapshot.pending, true);
+  assert.equal(snapshot.state.玩家.姓名, '旧楼');
+  assert.equal(snapshot.source.messageId, 0);
+  assert.deepEqual(plain(snapshot.targetSource), { messageId: 1, swipeId: 1, swipeCount: 2, chatId: 'chat-a', characterId: 7, groupId: null });
+  assert.deepEqual(f.context.chat[1].pages[1], {});
 });
 
 check('MVU 延迟写入当前空槽后，下一次读取即可取得', () => {
   const f = fixture(); f.context.chat[0] = assistant([{}]);
-  assert.throws(f.read, /尚无 MVU/);
+  assert.throws(f.read, error => error.code === 'MVU_PENDING' && error.source.messageId === 0 && error.source.swipeId === 0);
   f.context.chat[0].pages[0] = saved('延迟初始化');
   assert.equal(f.read().state.玩家.姓名, '延迟初始化');
 });

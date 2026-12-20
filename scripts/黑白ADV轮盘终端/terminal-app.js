@@ -1192,6 +1192,7 @@ function renderSettings() {
         '<div>内核驱动：TavernHelper / MVU Data Bridge</div>' +
       '</div>' +
     '</div>';
+  bridge?.mountSaveCompatibility?.(body);
   renderPlayerPortraitSettings();
 }
 

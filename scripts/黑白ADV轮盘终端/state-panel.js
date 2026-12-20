@@ -286,7 +286,8 @@
       '<label>切入说明<textarea name="entryNote" required rows="2" placeholder="说明从什么情境继续"></textarea></label>';
   }
   function buildStatePanel() {
-    statePanel = HD.createElement('details'); statePanel.id = 'rk-story-panel'; statePanel.open = true;
+    statePanel = HD.createElement('details'); statePanel.id = 'rk-story-panel';
+    statePanel.open = typeof preferDrawer !== 'function' || !preferDrawer();
     statePanel.innerHTML = '<summary><span data-story-summary>剧情 · 未读取</span></summary><div class="rk-story-content">' +
       '<p data-story-system></p><p data-story-scene></p><p data-story-location></p><p data-story-display-source role="status"></p>' +
       '<label data-story-start-choice hidden>起始章节<select data-story-start-chapter aria-label="选择当前卷起始章节"></select></label>' +

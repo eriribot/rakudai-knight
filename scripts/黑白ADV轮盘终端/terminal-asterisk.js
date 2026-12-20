@@ -385,6 +385,7 @@
     document.documentElement.style.setProperty('--ax-accent', m.school ? m.school.accent : '#a9dcea');
     document.documentElement.style.setProperty('--ax-school', m.school ? m.school.rgb : '169,220,234');
     content.innerHTML = views[currentApp](); // External values enter only through escape().
+    if (currentApp === 'settings') bridge?.mountSaveCompatibility?.(content);
     if (currentApp === 'calendar') calendar.actions.renderCalendar();
     content.querySelectorAll('details[data-contact]').forEach(function (node) { node.open = expanded.indexOf(node.dataset.contact) !== -1; });
     document.getElementById('ax-page-title').textContent = apps[currentApp].name;

@@ -126,6 +126,7 @@ export function buildTerminal({ asteriskPreview = false } = {}) {
   jsModules.STORY_WORLDBOOK = '../rakudai-worldbook-reader.js';
   jsModules.TERMINAL_WORLD = 'terminal-world.mjs';
   jsModules.ATLAS_HOST = 'terminal-atlas.js';
+  jsModules.SAVE_COMPAT = 'save-compat.js';
   const portraitReservedNames = [...portraitManifest.characters, ...(portraitManifest.missingPortraits || []), ...asteriskPortraits.characters]
     .flatMap(person => [person.name, ...(person.aliases || [])])
     .concat((portraitManifest.ambiguousAliases || []).flatMap(item => item.aliases));

@@ -710,6 +710,7 @@
     // ponytail: 设置沿用同一份本机配置，业务操作仍检查当前 MVU。
     const settings = ASTERISK_PREVIEW ? {} : {
       playerPortrait: portraitBridge,
+      mountSaveCompatibility,
       worldbookCalendar: { read: readCalendarWorldbook },
       plot: { getStatus: () => plotService().getStatus(), preview: () => plotService().preview(),
         setEnabled: enabled => plotService().setEnabled(enabled) },
@@ -928,6 +929,7 @@
   }
 
   /*__INJECT_STATE_PANEL__*/
+  /*__INJECT_SAVE_COMPAT__*/
 
   buildDom();
   SS.atlas = installTerminalAtlas(/*__INJECT_ATLAS_DATA__*/);
